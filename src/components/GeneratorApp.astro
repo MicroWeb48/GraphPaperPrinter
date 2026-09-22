@@ -1,0 +1,983 @@
+---
+// GeneratorApp.astro - Core Application Component
+import Controls from './Controls.astro';
+import PaperViewer from './PaperViewer.astro';
+import HowToUseModal from './HowToUseModal.astro';
+import type { GridConfig } from '../lib/grid-engine';
+
+interface Props {
+  initialConfig?: Partial<GridConfig>;
+  activeSlug?: string;
+}
+
+const { initialConfig, activeSlug } = Astro.props;
+---
+
+<div 
+  id="generator-root" 
+  data-initial-config={JSON.stringify(initialConfig || {})} 
+  data-active-slug={activeSlug || ''} 
+  class="flex-1 flex flex-col lg:flex-row min-h-0 relative"
+>
+  <!-- Mobile Segmented View Switcher (Visible on <1024px) -->
+  <div class="lg:hidden sticky top-14 z-30 w-full border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa]/95 dark:bg-[#0a0a0a]/95 backdrop-blur-md px-3 py-2 flex items-center justify-between shadow-xs">
+    <div class="inline-flex rounded-[8px] bg-[#ebebeb]/80 dark:bg-[#1f1f1f] p-1 border border-[#ebebeb] dark:border-[#2e2e2e] w-full max-w-xs mx-auto text-xs font-medium">
+      <button 
+        id="tab-mobile-preview" 
+        type="button" 
+        class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 rounded-[6px] transition-all bg-white dark:bg-[#121212] text-[#171717] dark:text-white shadow-xs font-semibold cursor-pointer select-none"
+      >
+        <span>📄</span>
+        <span>Paper Preview</span>
+      </button>
+      <button 
+        id="tab-mobile-controls" 
+        type="button" 
+        class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 rounded-[6px] transition-all text-[#737373] dark:text-[#a1a1a1] hover:text-[#171717] dark:hover:text-white cursor-pointer select-none"
+      >
+        <span>⚙️</span>
+        <span>Grid Settings</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Controls Sidebar -->
+  <Controls />
+
+  <!-- Live Paper Canvas Stage -->
+  <PaperViewer />
+
+  <!-- How to Use / Print Calibration Modal -->
+  <HowToUseModal />
+</div>
+
+<!-- Reactive Client-Side Engine -->
+<script>
+  import { 
+    DEFAULT_CONFIG, 
+    generateGridSvg, 
+    getPaperSize, 
+    calculateAlignedBounds,
+    PAPER_SIZES,
+    mmToInches,
+    inchesToMm,
+    type GridConfig, 
+    type PaperSize, 
+    type Orientation, 
+    type GridType,
+    type SpacingUnit
+  } from '../lib/grid-engine';
+  import { exportGridToPdf } from '../lib/pdf-export';
+  import { PRESETS } from '../lib/presets';
+
+  // Read initial configuration from data attributes or URL
+  const root = document.getElementById('generator-root');
+  let initialData: Partial<GridConfig> = {};
+
+  if (root && root.dataset.initialConfig) {
+    try {
+      const parsed = JSON.parse(root.dataset.initialConfig);
+      if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
+        initialData = parsed;
+      }
+    } catch (e) {
+      console.warn('Failed to parse initial config', e);
+    }
+  }
+
+  // Also check URL pathname (e.g. /grid/isometric-3d-grid)
+  const path = window.location.pathname;
+  const slugMatch = path.match(/\/grid\/([^/?#]+)/);
+  const detectedSlug = root?.dataset.activeSlug || (slugMatch ? slugMatch[1] : null);
+
+  if (detectedSlug) {
+    const preset = PRESETS.find(p => p.slug === detectedSlug);
+    if (preset && preset.config) {
+      initialData = { ...preset.config, ...initialData };
+    }
+  }
+
+  // Application State
+  let state: GridConfig = { ...DEFAULT_CONFIG, ...initialData };
+  let currentZoom = 0.8;
+  let isFitMode = true;
+
+  // DOM Elements
+  const inputPaperSize = document.getElementById('input-paper-size') as HTMLSelectElement;
+  const btnOrientPortrait = document.getElementById('btn-orient-portrait') as HTMLButtonElement;
+  const btnOrientLandscape = document.getElementById('btn-orient-landscape') as HTMLButtonElement;
+  const inputMargin = document.getElementById('input-margin') as HTMLInputElement;
+  const inputMarginNum = document.getElementById('input-margin-num') as HTMLInputElement;
+  const inputGridType = document.getElementById('input-grid-type') as HTMLSelectElement;
+  const inputSpacing = document.getElementById('input-spacing') as HTMLInputElement;
+  const inputSpacingNum = document.getElementById('input-spacing-num') as HTMLInputElement;
+  const labelSpacingUnit = document.getElementById('label-spacing-unit') as HTMLElement;
+  const btnUnitMm = document.getElementById('btn-unit-mm') as HTMLButtonElement;
+  const btnUnitIn = document.getElementById('btn-unit-in') as HTMLButtonElement;
+  const shortcutsMm = document.getElementById('shortcuts-mm') as HTMLElement;
+  const shortcutsIn = document.getElementById('shortcuts-in') as HTMLElement;
+  const labelGridCounts = document.getElementById('label-grid-counts') as HTMLElement;
+  const inputSnapCells = document.getElementById('input-snap-cells') as HTMLInputElement;
+  const inputMajorFreq = document.getElementById('input-major-freq') as HTMLSelectElement;
+  const groupMajorLines = document.getElementById('group-major-lines') as HTMLElement;
+  const groupHexSettings = document.getElementById('group-hex-settings') as HTMLElement;
+  const groupPolarSettings = document.getElementById('group-polar-settings') as HTMLElement;
+  const groupLogSettings = document.getElementById('group-log-settings') as HTMLElement;
+  const btnHexPointy = document.getElementById('btn-hex-pointy') as HTMLButtonElement;
+  const btnHexFlat = document.getElementById('btn-hex-flat') as HTMLButtonElement;
+  const inputPolarStep = document.getElementById('input-polar-step') as HTMLSelectElement;
+  const inputLogMode = document.getElementById('input-log-mode') as HTMLSelectElement;
+  const inputLogDecades = document.getElementById('input-log-decades') as HTMLSelectElement;
+  const inputLogLabels = document.getElementById('input-log-labels') as HTMLInputElement;
+  const inputLineColor = document.getElementById('input-line-color') as HTMLInputElement;
+  const inputThickness = document.getElementById('input-thickness') as HTMLInputElement;
+  const inputThicknessNum = document.getElementById('input-thickness-num') as HTMLInputElement;
+  const inputOpacity = document.getElementById('input-opacity') as HTMLInputElement;
+  const inputOpacityNum = document.getElementById('input-opacity-num') as HTMLInputElement;
+  const inputMajorThickness = document.getElementById('input-major-thickness') as HTMLInputElement;
+  const inputMajorThicknessNum = document.getElementById('input-major-thickness-num') as HTMLInputElement;
+  const inputMajorOpacity = document.getElementById('input-major-opacity') as HTMLInputElement;
+  const inputMajorOpacityNum = document.getElementById('input-major-opacity-num') as HTMLInputElement;
+  const groupMajorStyling = document.getElementById('group-major-styling') as HTMLElement;
+  const inputIncludeHeader = document.getElementById('input-include-header') as HTMLInputElement;
+  const groupHeaderOptions = document.getElementById('group-header-options') as HTMLElement;
+  const inputHeaderTitle = document.getElementById('input-header-title') as HTMLInputElement;
+  const inputHeaderNameDate = document.getElementById('input-header-name-date') as HTMLInputElement;
+  const labelDimensions = document.getElementById('label-dimensions') as HTMLElement;
+
+  // Viewport Elements
+  const svgContainer = document.getElementById('svg-container') as HTMLElement;
+  const printStage = document.getElementById('print-stage') as HTMLElement;
+  const paperWrapper = document.getElementById('paper-wrapper') as HTMLElement;
+  const viewerContainer = document.getElementById('viewer-container') as HTMLElement;
+  const labelZoom = document.getElementById('label-zoom') as HTMLElement;
+  const badgePaperInfo = document.getElementById('badge-paper-info') as HTMLElement;
+  const badgeGridInfo = document.getElementById('badge-grid-info') as HTMLElement;
+
+  // Action Triggers & Download Dropdown Elements
+  const btnTriggerPrint = document.getElementById('btn-trigger-print') as HTMLButtonElement;
+  const btnTriggerDownloadPdf = document.getElementById('btn-trigger-download-pdf') as HTMLButtonElement;
+  const btnToggleDownloadMenu = document.getElementById('btn-toggle-download-menu') as HTMLButtonElement;
+  const downloadPdfMenu = document.getElementById('download-pdf-menu') as HTMLElement;
+  const btnDownloadStandard = document.getElementById('btn-download-standard') as HTMLButtonElement;
+  const btnDownloadClean = document.getElementById('btn-download-clean') as HTMLButtonElement;
+  const btnMobilePrint = document.getElementById('btn-mobile-print') as HTMLButtonElement;
+  const btnMobileDownloadPdf = document.getElementById('btn-mobile-download-pdf') as HTMLButtonElement;
+  const btnZoomIn = document.getElementById('btn-zoom-in') as HTMLButtonElement;
+  const btnZoomOut = document.getElementById('btn-zoom-out') as HTMLButtonElement;
+  const btnZoomFit = document.getElementById('btn-zoom-fit') as HTMLButtonElement;
+  const btnZoom100 = document.getElementById('btn-zoom-100') as HTMLButtonElement;
+  const btnResetDefault = document.getElementById('btn-reset-default') as HTMLButtonElement;
+
+  // Modal Elements
+  const guideModal = document.getElementById('guide-modal') as HTMLElement;
+  const btnOpenGuide = document.getElementById('btn-open-guide') as HTMLButtonElement;
+  const btnCloseGuide = document.getElementById('btn-close-guide') as HTMLButtonElement;
+  const btnDismissGuide = document.getElementById('btn-dismiss-guide') as HTMLButtonElement;
+
+  /**
+   * Main Render function - updates preview in real-time
+   */
+  function render() {
+    // 1. Generate SVG
+    const svgString = generateGridSvg(state);
+    if (svgContainer) {
+      svgContainer.innerHTML = svgString;
+    }
+
+    // 2. Update paper dimensions on print stage
+    const { widthMm, heightMm } = getPaperSize(state.paperSize, state.orientation);
+    if (printStage) {
+      printStage.style.width = `${widthMm}mm`;
+      printStage.style.height = `${heightMm}mm`;
+    }
+
+    // 3. Update Grid Counts & Badges
+    const headerH = state.includeHeader ? 18 : 0;
+    const stats = calculateAlignedBounds(
+      widthMm,
+      heightMm,
+      state.marginMm,
+      state.spacingMm,
+      headerH,
+      state.gridType,
+      state.majorLineFrequency
+    );
+
+    if (labelGridCounts) {
+      if (state.gridType === 'square') {
+        if (state.majorLineFrequency > 1 && stats.majorCols) {
+          labelGridCounts.textContent = `${stats.cols} Cols × ${stats.rows} Rows (${stats.majorCols}×${stats.majorRows} Major Blocks)`;
+        } else {
+          labelGridCounts.textContent = `${stats.cols} Cols × ${stats.rows} Rows (${stats.totalCells.toLocaleString()} Cells)`;
+        }
+      } else if (state.gridType === 'dot') {
+        labelGridCounts.textContent = `${stats.cols} Cols × ${stats.rows} Rows (${stats.totalCells.toLocaleString()} Dots)`;
+      } else if (state.gridType === 'cornell') {
+        const freq = state.majorLineFrequency > 1 ? state.majorLineFrequency : 5;
+        const rawCueCols = Math.max(4, Math.round(state.cornellCueWidthMm / state.spacingMm));
+        const notesCols = Math.max(freq, Math.floor((stats.cols - rawCueCols) / freq) * freq);
+        const cueCols = Math.max(4, stats.cols - notesCols);
+        const rawSummaryRows = Math.max(4, Math.round(state.cornellSummaryHeightMm / state.spacingMm));
+        const notesRows = Math.max(freq, Math.floor((stats.rows - rawSummaryRows) / freq) * freq);
+        const summaryRows = Math.max(4, stats.rows - notesRows);
+        labelGridCounts.textContent = `${stats.cols} Cols × ${stats.rows} Rows (${cueCols} Cue · ${notesCols} Notes · ${summaryRows} Summary)`;
+      } else if (state.gridType === 'polar') {
+        const rings = Math.floor(Math.min(widthMm - 2 * state.marginMm, heightMm - 2 * state.marginMm) / (2 * state.spacingMm));
+        labelGridCounts.textContent = `${rings} Concentric Rings · ${360 / state.polarRaysStepDeg} Rays`;
+      } else if (state.gridType === 'log') {
+        const mode = state.logMode || (state.isLogLog ? 'log-log' : 'semi-y');
+        if (mode === 'semi-y') {
+          labelGridCounts.textContent = `${state.logDecades || 1} Decade(s) (Y-Log) × ${stats.cols} Linear Cols (${state.spacingMm.toFixed(1)}mm Pitch)`;
+        } else if (mode === 'semi-x') {
+          labelGridCounts.textContent = `${state.logDecades || 1} Decade(s) (X-Log) × ${stats.rows} Linear Rows (${state.spacingMm.toFixed(1)}mm Pitch)`;
+        } else {
+          labelGridCounts.textContent = `${state.logDecades || 1} X-Decades × ${stats.rows} Y-Decades (Log-Log)`;
+        }
+      } else {
+        labelGridCounts.textContent = `${stats.cols} Cols × ${stats.rows} Rows`;
+      }
+    }
+
+    const paperName = PAPER_SIZES[state.paperSize]?.name || 'Custom';
+    const inchLabel = PAPER_SIZES[state.paperSize]?.inchLabel || '';
+    if (badgePaperInfo) {
+      badgePaperInfo.textContent = `${paperName} · ${state.orientation === 'portrait' ? 'Portrait' : 'Landscape'} (${inchLabel})`;
+    }
+    if (labelDimensions) {
+      labelDimensions.textContent = `${widthMm.toFixed(1)} × ${heightMm.toFixed(1)} mm`;
+    }
+
+    const spacingDisplay = state.unit === 'in' 
+      ? `${mmToInches(state.spacingMm).toFixed(3)}" (${state.spacingMm.toFixed(1)}mm)` 
+      : `${state.spacingMm.toFixed(1)} mm`;
+
+    if (badgeGridInfo) {
+      badgeGridInfo.textContent = `${spacingDisplay} ${state.gridType.toUpperCase()} · ${stats.cols}×${stats.rows}`;
+    }
+
+    // 4. Update Zoom layout
+    if (isFitMode) {
+      autoFitPaper();
+    } else {
+      applyZoom(currentZoom);
+    }
+  }
+
+  /**
+   * Auto-fit paper sheet inside container viewport
+   */
+  function autoFitPaper() {
+    if (!viewerContainer || !paperWrapper) return;
+    const { widthMm, heightMm } = getPaperSize(state.paperSize, state.orientation);
+    
+    // Convert mm to approximate screen px (at 96 DPI: 1 mm = 3.7795 px)
+    const pxW = widthMm * 3.7795;
+    const pxH = heightMm * 3.7795;
+
+    const availableW = viewerContainer.clientWidth - 48;
+    const availableH = viewerContainer.clientHeight - 48;
+
+    if (availableW <= 0 || availableH <= 0) return;
+
+    const scaleX = availableW / pxW;
+    const scaleY = availableH / pxH;
+    const bestScale = Math.min(scaleX, scaleY, 1.2);
+
+    currentZoom = Math.max(0.2, Math.min(bestScale, 2.0));
+    applyZoom(currentZoom, true);
+  }
+
+  function applyZoom(scale: number, isFit = false) {
+    if (!paperWrapper) return;
+    paperWrapper.style.transform = `scale(${scale.toFixed(3)})`;
+    if (labelZoom) {
+      labelZoom.textContent = isFit ? 'Fit' : `${Math.round(scale * 100)}%`;
+    }
+  }
+
+  /**
+   * Synchronize UI form controls with current state
+   */
+  function syncControlsToState() {
+    if (inputPaperSize) inputPaperSize.value = state.paperSize;
+    if (inputGridType) inputGridType.value = state.gridType;
+    if (inputMargin) inputMargin.value = state.marginMm.toString();
+    if (inputMarginNum) inputMarginNum.value = state.marginMm.toFixed(2);
+
+    if (inputSpacing) {
+      if (state.unit === 'in') {
+        const inVal = mmToInches(state.spacingMm);
+        inputSpacing.min = '0.05';
+        inputSpacing.max = '2.0';
+        inputSpacing.step = '0.01';
+        inputSpacing.value = inVal.toFixed(2);
+        if (inputSpacingNum) {
+          inputSpacingNum.min = '0.05';
+          inputSpacingNum.max = '2.0';
+          inputSpacingNum.step = '0.01';
+          inputSpacingNum.value = inVal.toFixed(2);
+        }
+        if (labelSpacingUnit) labelSpacingUnit.textContent = 'inch';
+      } else {
+        inputSpacing.min = '1';
+        inputSpacing.max = '30';
+        inputSpacing.step = '0.01';
+        inputSpacing.value = state.spacingMm.toFixed(2);
+        if (inputSpacingNum) {
+          inputSpacingNum.min = '0.5';
+          inputSpacingNum.max = '50';
+          inputSpacingNum.step = '0.01';
+          inputSpacingNum.value = state.spacingMm.toFixed(2);
+        }
+        if (labelSpacingUnit) labelSpacingUnit.textContent = 'mm';
+      }
+    }
+
+    if (inputSnapCells) inputSnapCells.checked = state.snapToWholeCells;
+    if (inputThickness) {
+      inputThickness.value = state.lineThicknessPt.toString();
+    }
+    if (inputThicknessNum) {
+      inputThicknessNum.value = state.lineThicknessPt.toFixed(2);
+    }
+
+    if (inputOpacity) {
+      inputOpacity.value = state.lineOpacity.toString();
+    }
+    if (inputOpacityNum) {
+      inputOpacityNum.value = Math.round(state.lineOpacity * 100).toString();
+    }
+
+    const majorThick = state.majorLineThicknessPt || (state.lineThicknessPt * (state.majorLineMultiplier || 2.0));
+    if (inputMajorThickness) {
+      inputMajorThickness.value = majorThick.toString();
+    }
+    if (inputMajorThicknessNum) {
+      inputMajorThicknessNum.value = majorThick.toFixed(2);
+    }
+
+    const majorOp = state.majorLineOpacity !== undefined ? state.majorLineOpacity : 0.95;
+    if (inputMajorOpacity) {
+      inputMajorOpacity.value = majorOp.toString();
+    }
+    if (inputMajorOpacityNum) {
+      inputMajorOpacityNum.value = Math.round(majorOp * 100).toString();
+    }
+
+    if (inputLineColor) inputLineColor.value = state.lineColor;
+    if (inputMajorFreq) inputMajorFreq.value = state.majorLineFrequency.toString();
+    if (inputLogMode) inputLogMode.value = state.logMode || (state.isLogLog ? 'log-log' : 'semi-y');
+    if (inputLogDecades) inputLogDecades.value = (state.logDecades || 1).toString();
+    if (inputLogLabels) inputLogLabels.checked = state.logShowLabels !== false;
+    if (inputPolarStep) inputPolarStep.value = state.polarRaysStepDeg.toString();
+
+    if (btnHexPointy && btnHexFlat) {
+      if (state.hexOrientation === 'pointy') {
+        btnHexPointy.className = 'hex-btn rounded-[4px] bg-[#171717] dark:bg-white text-white dark:text-black px-2 py-0.5 text-[10px] cursor-pointer';
+        btnHexFlat.className = 'hex-btn rounded-[4px] bg-[#f2f2f2] dark:bg-[#1a1a1a] text-[#4d4d4d] dark:text-[#a1a1a1] px-2 py-0.5 text-[10px] cursor-pointer';
+      } else {
+        btnHexFlat.className = 'hex-btn rounded-[4px] bg-[#171717] dark:bg-white text-white dark:text-black px-2 py-0.5 text-[10px] cursor-pointer';
+        btnHexPointy.className = 'hex-btn rounded-[4px] bg-[#f2f2f2] dark:bg-[#1a1a1a] text-[#4d4d4d] dark:text-[#a1a1a1] px-2 py-0.5 text-[10px] cursor-pointer';
+      }
+    }
+
+    if (inputIncludeHeader) inputIncludeHeader.checked = state.includeHeader;
+    if (groupHeaderOptions) groupHeaderOptions.classList.toggle('hidden', !state.includeHeader);
+    if (inputHeaderTitle) inputHeaderTitle.value = state.headerTitle;
+    if (inputHeaderNameDate) inputHeaderNameDate.checked = state.headerShowNameDate;
+
+    // Unit toggle UI
+    if (btnUnitMm && btnUnitIn && shortcutsMm && shortcutsIn) {
+      if (state.unit === 'mm') {
+        btnUnitMm.className = 'unit-btn rounded-full px-2 py-0.5 text-[10px] font-medium bg-[#171717] dark:bg-white text-white dark:text-black cursor-pointer';
+        btnUnitIn.className = 'unit-btn rounded-full px-2 py-0.5 text-[10px] font-medium text-[#4d4d4d] dark:text-[#a1a1a1] hover:text-[#171717] dark:hover:text-white cursor-pointer';
+        shortcutsMm.classList.remove('hidden');
+        shortcutsIn.classList.add('hidden');
+      } else {
+        btnUnitIn.className = 'unit-btn rounded-full px-2 py-0.5 text-[10px] font-medium bg-[#171717] dark:bg-white text-white dark:text-black cursor-pointer';
+        btnUnitMm.className = 'unit-btn rounded-full px-2 py-0.5 text-[10px] font-medium text-[#4d4d4d] dark:text-[#a1a1a1] hover:text-[#171717] dark:hover:text-white cursor-pointer';
+        shortcutsIn.classList.remove('hidden');
+        shortcutsMm.classList.add('hidden');
+      }
+    }
+
+    // Orientation buttons UI
+    if (btnOrientPortrait && btnOrientLandscape) {
+      if (state.orientation === 'portrait') {
+        btnOrientPortrait.className = 'orientation-btn flex items-center justify-center gap-1.5 rounded-[6px] border border-[#171717] dark:border-white bg-[#171717] dark:bg-white px-2.5 py-1.5 text-xs font-medium text-white dark:text-black transition-all cursor-pointer shadow-xs';
+        btnOrientLandscape.className = 'orientation-btn flex items-center justify-center gap-1.5 rounded-[6px] border border-[#ebebeb] dark:border-[#2e2e2e] bg-[#fafafa] dark:bg-[#1a1a1a] px-2.5 py-1.5 text-xs font-medium text-[#4d4d4d] dark:text-[#a1a1a1] hover:bg-[#f2f2f2] dark:hover:bg-[#262626] hover:text-[#171717] dark:hover:text-white transition-all cursor-pointer';
+      } else {
+        btnOrientLandscape.className = 'orientation-btn flex items-center justify-center gap-1.5 rounded-[6px] border border-[#171717] dark:border-white bg-[#171717] dark:bg-white px-2.5 py-1.5 text-xs font-medium text-white dark:text-black transition-all cursor-pointer shadow-xs';
+        btnOrientPortrait.className = 'orientation-btn flex items-center justify-center gap-1.5 rounded-[6px] border border-[#ebebeb] dark:border-[#2e2e2e] bg-[#fafafa] dark:bg-[#1a1a1a] px-2.5 py-1.5 text-xs font-medium text-[#4d4d4d] dark:text-[#a1a1a1] hover:bg-[#f2f2f2] dark:hover:bg-[#262626] hover:text-[#171717] dark:hover:text-white transition-all cursor-pointer';
+      }
+    }
+
+    // Color Swatches ring highlight
+    document.querySelectorAll('.color-swatch-btn').forEach(btn => {
+      const col = btn.getAttribute('data-color');
+      if (col && col.toLowerCase() === state.lineColor.toLowerCase()) {
+        btn.classList.remove('ring-1', 'ring-[#ebebeb]', 'dark:ring-[#262626]');
+        btn.classList.add('ring-2', 'ring-[#0284c7]', 'dark:ring-[#38bdf8]');
+      } else {
+        btn.classList.remove('ring-2', 'ring-[#0284c7]', 'dark:ring-[#38bdf8]');
+        btn.classList.add('ring-1', 'ring-[#ebebeb]', 'dark:ring-[#262626]');
+      }
+    });
+
+    // Toggle conditional pattern sections
+    if (groupMajorLines) groupMajorLines.classList.toggle('hidden', state.gridType !== 'square');
+    if (groupHexSettings) groupHexSettings.classList.toggle('hidden', state.gridType !== 'hex');
+    if (groupPolarSettings) groupPolarSettings.classList.toggle('hidden', state.gridType !== 'polar');
+    if (groupLogSettings) groupLogSettings.classList.toggle('hidden', state.gridType !== 'log');
+  }
+
+  // -------------------------------------------------------------
+  // EVENT LISTENERS
+  // -------------------------------------------------------------
+
+  inputPaperSize?.addEventListener('change', () => {
+    state.paperSize = inputPaperSize.value as PaperSize;
+    render();
+  });
+
+  btnOrientPortrait?.addEventListener('click', () => {
+    state.orientation = 'portrait';
+    syncControlsToState();
+    render();
+  });
+
+  btnOrientLandscape?.addEventListener('click', () => {
+    state.orientation = 'landscape';
+    syncControlsToState();
+    render();
+  });
+
+  inputMargin?.addEventListener('input', () => {
+    state.marginMm = parseFloat(inputMargin.value);
+    if (inputMarginNum) inputMarginNum.value = state.marginMm.toFixed(2);
+    render();
+  });
+
+  inputMarginNum?.addEventListener('input', () => {
+    const val = parseFloat(inputMarginNum.value);
+    if (!isNaN(val) && val >= 0) {
+      state.marginMm = Math.min(50, Math.max(0, val));
+      if (inputMargin) inputMargin.value = state.marginMm.toString();
+      render();
+    }
+  });
+
+  document.querySelectorAll('.btn-quick-margin').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const val = parseFloat((e.currentTarget as HTMLElement).getAttribute('data-val') || '10');
+      state.marginMm = val;
+      syncControlsToState();
+      render();
+    });
+  });
+
+  inputGridType?.addEventListener('change', () => {
+    state.gridType = inputGridType.value as GridType;
+    syncControlsToState();
+    render();
+  });
+
+  btnUnitMm?.addEventListener('click', () => {
+    state.unit = 'mm';
+    syncControlsToState();
+    render();
+  });
+
+  btnUnitIn?.addEventListener('click', () => {
+    state.unit = 'in';
+    syncControlsToState();
+    render();
+  });
+
+  inputSpacing?.addEventListener('input', () => {
+    const val = parseFloat(inputSpacing.value);
+    if (state.unit === 'in') {
+      state.spacingMm = inchesToMm(val);
+      if (inputSpacingNum) inputSpacingNum.value = val.toFixed(2);
+    } else {
+      state.spacingMm = val;
+      if (inputSpacingNum) inputSpacingNum.value = val.toFixed(2);
+    }
+    render();
+  });
+
+  inputSpacingNum?.addEventListener('input', () => {
+    const val = parseFloat(inputSpacingNum.value);
+    if (!isNaN(val) && val > 0) {
+      if (state.unit === 'in') {
+        state.spacingMm = inchesToMm(val);
+        if (inputSpacing) inputSpacing.value = val.toString();
+      } else {
+        state.spacingMm = val;
+        if (inputSpacing) inputSpacing.value = val.toString();
+      }
+      render();
+    }
+  });
+
+  inputSnapCells?.addEventListener('change', () => {
+    state.snapToWholeCells = inputSnapCells.checked;
+    render();
+  });
+
+  document.querySelectorAll('.btn-quick-space').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const mm = parseFloat((e.currentTarget as HTMLElement).getAttribute('data-mm') || '5');
+      state.spacingMm = mm;
+      state.unit = 'mm';
+      syncControlsToState();
+      render();
+    });
+  });
+
+  document.querySelectorAll('.btn-quick-space-in').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const inch = parseFloat((e.currentTarget as HTMLElement).getAttribute('data-inch') || '0.25');
+      state.spacingMm = inchesToMm(inch);
+      state.unit = 'in';
+      syncControlsToState();
+      render();
+    });
+  });
+
+  inputMajorFreq?.addEventListener('change', () => {
+    state.majorLineFrequency = parseInt(inputMajorFreq.value, 10);
+    render();
+  });
+
+  btnHexPointy?.addEventListener('click', () => {
+    state.hexOrientation = 'pointy';
+    btnHexPointy.className = 'hex-btn rounded-[4px] bg-[#171717] text-white px-2 py-0.5 text-[10px] cursor-pointer';
+    btnHexFlat.className = 'hex-btn rounded-[4px] bg-[#f2f2f2] text-[#4d4d4d] px-2 py-0.5 text-[10px] cursor-pointer';
+    render();
+  });
+
+  btnHexFlat?.addEventListener('click', () => {
+    state.hexOrientation = 'flat';
+    btnHexFlat.className = 'hex-btn rounded-[4px] bg-[#171717] text-white px-2 py-0.5 text-[10px] cursor-pointer';
+    btnHexPointy.className = 'hex-btn rounded-[4px] bg-[#f2f2f2] text-[#4d4d4d] px-2 py-0.5 text-[10px] cursor-pointer';
+    render();
+  });
+
+  inputPolarStep?.addEventListener('change', () => {
+    state.polarRaysStepDeg = parseInt(inputPolarStep.value, 10);
+    render();
+  });
+
+  inputLogMode?.addEventListener('change', () => {
+    state.logMode = inputLogMode.value as 'semi-y' | 'semi-x' | 'log-log';
+    state.isLogLog = state.logMode === 'log-log';
+    render();
+  });
+
+  inputLogDecades?.addEventListener('change', () => {
+    state.logDecades = parseInt(inputLogDecades.value, 10);
+    render();
+  });
+
+  inputLogLabels?.addEventListener('change', () => {
+    state.logShowLabels = inputLogLabels.checked;
+    render();
+  });
+
+  document.querySelectorAll('.color-swatch-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const col = (e.currentTarget as HTMLElement).getAttribute('data-color') || '#0284c7';
+      state.lineColor = col;
+      syncControlsToState();
+      render();
+    });
+  });
+
+  inputLineColor?.addEventListener('input', () => {
+    state.lineColor = inputLineColor.value;
+    syncControlsToState();
+    render();
+  });
+
+  inputThickness?.addEventListener('input', () => {
+    state.lineThicknessPt = parseFloat(inputThickness.value);
+    if (inputThicknessNum) inputThicknessNum.value = state.lineThicknessPt.toFixed(2);
+    render();
+  });
+
+  inputThicknessNum?.addEventListener('input', () => {
+    const val = parseFloat(inputThicknessNum.value);
+    if (!isNaN(val) && val > 0) {
+      state.lineThicknessPt = Math.min(10, Math.max(0.05, val));
+      if (inputThickness) inputThickness.value = state.lineThicknessPt.toString();
+      render();
+    }
+  });
+
+  inputOpacity?.addEventListener('input', () => {
+    state.lineOpacity = parseFloat(inputOpacity.value);
+    if (inputOpacityNum) inputOpacityNum.value = Math.round(state.lineOpacity * 100).toString();
+    render();
+  });
+
+  inputOpacityNum?.addEventListener('input', () => {
+    const val = parseFloat(inputOpacityNum.value);
+    if (!isNaN(val) && val >= 5 && val <= 100) {
+      state.lineOpacity = val / 100;
+      if (inputOpacity) inputOpacity.value = state.lineOpacity.toString();
+      render();
+    }
+  });
+
+  inputMajorThickness?.addEventListener('input', () => {
+    state.majorLineThicknessPt = parseFloat(inputMajorThickness.value);
+    if (inputMajorThicknessNum) inputMajorThicknessNum.value = state.majorLineThicknessPt.toFixed(2);
+    render();
+  });
+
+  inputMajorThicknessNum?.addEventListener('input', () => {
+    const val = parseFloat(inputMajorThicknessNum.value);
+    if (!isNaN(val) && val > 0) {
+      state.majorLineThicknessPt = Math.min(10, Math.max(0.05, val));
+      if (inputMajorThickness) inputMajorThickness.value = state.majorLineThicknessPt.toString();
+      render();
+    }
+  });
+
+  inputMajorOpacity?.addEventListener('input', () => {
+    state.majorLineOpacity = parseFloat(inputMajorOpacity.value);
+    if (inputMajorOpacityNum) inputMajorOpacityNum.value = Math.round(state.majorLineOpacity * 100).toString();
+    render();
+  });
+
+  inputMajorOpacityNum?.addEventListener('input', () => {
+    const val = parseFloat(inputMajorOpacityNum.value);
+    if (!isNaN(val) && val >= 5 && val <= 100) {
+      state.majorLineOpacity = val / 100;
+      if (inputMajorOpacity) inputMajorOpacity.value = state.majorLineOpacity.toString();
+      render();
+    }
+  });
+
+  inputIncludeHeader?.addEventListener('change', () => {
+    state.includeHeader = inputIncludeHeader.checked;
+    if (groupHeaderOptions) groupHeaderOptions.classList.toggle('hidden', !state.includeHeader);
+    render();
+  });
+
+  inputHeaderTitle?.addEventListener('input', () => {
+    state.headerTitle = inputHeaderTitle.value;
+    render();
+  });
+
+  inputHeaderNameDate?.addEventListener('change', () => {
+    state.headerShowNameDate = inputHeaderNameDate.checked;
+    render();
+  });
+
+  /**
+   * Instantaneous Preset Loader (zero page-reload lag)
+   */
+  function loadPresetBySlug(slug: string, updateHistory = true) {
+    let targetConfig: Partial<GridConfig> = DEFAULT_CONFIG;
+    const selectedPreset = slug ? PRESETS.find(p => p.slug === slug) : null;
+    if (selectedPreset && selectedPreset.config) {
+      targetConfig = { ...DEFAULT_CONFIG, ...selectedPreset.config };
+    } else {
+      targetConfig = { ...DEFAULT_CONFIG };
+    }
+
+    state = { ...DEFAULT_CONFIG, ...targetConfig };
+
+    if (updateHistory) {
+      const newUrl = slug ? `/grid/${slug}` : '/';
+      if (window.location.pathname !== newUrl) {
+        window.history.pushState({ slug }, '', newUrl);
+      }
+    }
+
+    // Dynamically update Hero Banner & Page Content
+    const heroTitle = document.getElementById('hero-title');
+    const heroTagline = document.getElementById('hero-tagline');
+    const heroBadgeIcon = document.getElementById('hero-badge-icon');
+    const heroBadgeName = document.getElementById('hero-badge-name');
+    const heroCategory = document.getElementById('hero-category-badge');
+
+    const articleTitle = document.getElementById('article-preset-title');
+    const articleDesc = document.getElementById('article-preset-desc');
+    const articleFeatures = document.getElementById('article-preset-features');
+    const articleUseCases = document.getElementById('article-preset-usecases');
+
+    if (selectedPreset) {
+      document.title = `Print ${selectedPreset.name} Free · Printable Graph Paper PDF Template`;
+
+      if (heroTitle) heroTitle.textContent = `Printable ${selectedPreset.name}`;
+      if (heroTagline) heroTagline.textContent = selectedPreset.tagline;
+      if (heroBadgeIcon) heroBadgeIcon.textContent = selectedPreset.icon;
+      if (heroBadgeName) heroBadgeName.textContent = selectedPreset.name;
+      if (heroCategory) heroCategory.textContent = (selectedPreset.category || 'GRID').toUpperCase();
+
+      if (articleTitle) articleTitle.textContent = `About ${selectedPreset.name}`;
+      if (articleDesc) articleDesc.textContent = selectedPreset.description;
+      if (articleFeatures) {
+        articleFeatures.innerHTML = selectedPreset.features.map(feat => `
+          <li class="flex items-center gap-2">
+            <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#15803d]/10 text-[#15803d] text-[10px] font-bold">✓</span>
+            <span>${feat}</span>
+          </li>
+        `).join('');
+      }
+      if (articleUseCases) {
+        articleUseCases.innerHTML = selectedPreset.useCases.map(useCase => `
+          <li class="flex items-center gap-2 rounded-[6px] border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#171717] p-2">
+            <span class="text-xs">📌</span>
+            <span>${useCase}</span>
+          </li>
+        `).join('');
+      }
+    } else {
+      document.title = "Print Graph Paper Free · Printable Graph Paper PDF & Generator Online";
+      if (heroTitle) heroTitle.textContent = "Print Graph Paper Free · Online PDF Generator";
+      if (heroTagline) heroTagline.textContent = "Create, customize, and print graph paper free online at exact 1:1 physical scale. Choose from 7 grid types, configure dual line weights and colors in real-time, and download crisp printable graph paper PDF templates instantly.";
+      if (heroBadgeIcon) heroBadgeIcon.textContent = "📏";
+      if (heroBadgeName) heroBadgeName.textContent = "100% Vector PDF · True 1:1 Physical Dimensions";
+      if (heroCategory) heroCategory.textContent = "7 TYPES";
+    }
+
+    // Update Preset Bar Pill highlights
+    document.querySelectorAll('.preset-btn').forEach(b => {
+      const btnSlug = b.getAttribute('data-preset-slug') || '';
+      const isActive = btnSlug === slug;
+      b.className = isActive
+        ? 'preset-btn inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-all cursor-pointer select-none bg-[#171717] dark:bg-white text-white dark:text-black shadow-xs font-semibold'
+        : 'preset-btn inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-all cursor-pointer select-none bg-[#f2f2f2] dark:bg-[#1a1a1a] text-[#4d4d4d] dark:text-[#a1a1a1] hover:bg-[#e5e5e5] dark:hover:bg-[#262626] hover:text-[#171717] dark:hover:text-white border border-transparent hover:border-[#ebebeb] dark:hover:border-[#333333]';
+    });
+
+    // Update Header Nav highlights
+    document.querySelectorAll('.header-nav-link').forEach(link => {
+      const navSlug = link.getAttribute('data-nav-slug') || '';
+      const isActive = (navSlug === slug) || (!slug && !navSlug);
+      link.className = isActive
+        ? 'header-nav-link rounded-full px-3 py-1.5 transition-colors cursor-pointer bg-[#171717] dark:bg-white text-white dark:text-black shadow-xs font-semibold'
+        : 'header-nav-link rounded-full px-3 py-1.5 transition-colors cursor-pointer hover:text-[#171717] dark:hover:text-white hover:bg-[#f2f2f2] dark:hover:bg-[#171717] text-[#4d4d4d] dark:text-[#a1a1a1]';
+    });
+
+    syncControlsToState();
+    render();
+  }
+
+  // Preset bar buttons instant click
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const slug = (e.currentTarget as HTMLElement).getAttribute('data-preset-slug') || '';
+      loadPresetBySlug(slug, true);
+    });
+  });
+
+  // Header navigation links instant click
+  document.querySelectorAll('.header-nav-link').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const slug = (e.currentTarget as HTMLElement).getAttribute('data-nav-slug') || '';
+      loadPresetBySlug(slug, true);
+    });
+  });
+
+  // Footer & article internal preset links instant click
+  document.querySelectorAll('a[href^="/grid/"]').forEach(link => {
+    link.addEventListener('click', (e) => {
+      const href = (e.currentTarget as HTMLElement).getAttribute('href') || '';
+      const match = href.match(/\/grid\/([^/?#]+)/);
+      if (match && match[1]) {
+        e.preventDefault();
+        loadPresetBySlug(match[1], true);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+  });
+
+  // Handle browser Back / Forward buttons instantaneously
+  window.addEventListener('popstate', () => {
+    const p = window.location.pathname;
+    const match = p.match(/\/grid\/([^/?#]+)/);
+    const slug = match ? match[1] : '';
+    loadPresetBySlug(slug, false);
+  });
+
+  btnResetDefault?.addEventListener('click', () => {
+    loadPresetBySlug('', true);
+  });
+
+  btnZoomIn?.addEventListener('click', () => {
+    isFitMode = false;
+    currentZoom = Math.min(currentZoom + 0.15, 2.5);
+    applyZoom(currentZoom);
+  });
+
+  btnZoomOut?.addEventListener('click', () => {
+    isFitMode = false;
+    currentZoom = Math.max(currentZoom - 0.15, 0.2);
+    applyZoom(currentZoom);
+  });
+
+  btnZoomFit?.addEventListener('click', () => {
+    isFitMode = true;
+    autoFitPaper();
+  });
+
+  btnZoom100?.addEventListener('click', () => {
+    isFitMode = false;
+    currentZoom = 1.0;
+    applyZoom(1.0);
+  });
+
+  window.addEventListener('resize', () => {
+    if (isFitMode) autoFitPaper();
+  });
+
+  function doExportPdf(options?: { noWatermark?: boolean }) {
+    try {
+      const filename = `graph-paper-${state.gridType}-${state.paperSize}.pdf`;
+      exportGridToPdf(state, filename, options);
+    } catch (err) {
+      console.error('Failed to generate PDF:', err);
+      alert('Unable to generate PDF. Please try again.');
+    }
+  }
+
+  function doPrint() {
+    window.print();
+  }
+
+  // Toggle & Manage Download PDF Dropdown Menu
+  btnToggleDownloadMenu?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isHidden = downloadPdfMenu?.classList.toggle('hidden');
+    btnToggleDownloadMenu.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+  });
+
+  document.addEventListener('click', (e) => {
+    if (downloadPdfMenu && !downloadPdfMenu.contains(e.target as Node) && e.target !== btnToggleDownloadMenu) {
+      downloadPdfMenu.classList.add('hidden');
+      btnToggleDownloadMenu?.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  btnTriggerDownloadPdf?.addEventListener('click', () => {
+    doExportPdf({ noWatermark: false });
+  });
+
+  btnDownloadStandard?.addEventListener('click', () => {
+    downloadPdfMenu?.classList.add('hidden');
+    doExportPdf({ noWatermark: false });
+  });
+
+  btnDownloadClean?.addEventListener('click', () => {
+    downloadPdfMenu?.classList.add('hidden');
+    doExportPdf({ noWatermark: true });
+  });
+
+  btnMobileDownloadPdf?.addEventListener('click', () => {
+    doExportPdf({ noWatermark: false });
+  });
+
+  btnTriggerPrint?.addEventListener('click', doPrint);
+  btnMobilePrint?.addEventListener('click', doPrint);
+
+  // Mobile View Switcher (Preview vs Controls)
+  const tabMobilePreview = document.getElementById('tab-mobile-preview');
+  const tabMobileControls = document.getElementById('tab-mobile-controls');
+  const controlsSidebar = document.getElementById('controls-sidebar');
+  const paperViewerMain = document.getElementById('paper-viewer-main');
+  const btnMobileEditGrid = document.getElementById('btn-mobile-edit-grid');
+  const btnMobileApplyView = document.getElementById('btn-mobile-apply-view');
+
+  function showMobileTab(tab: 'preview' | 'controls') {
+    if (!controlsSidebar || !paperViewerMain) return;
+    if (tab === 'preview') {
+      controlsSidebar.classList.add('hidden');
+      controlsSidebar.classList.remove('block');
+      paperViewerMain.classList.remove('hidden');
+      paperViewerMain.classList.add('flex');
+
+      tabMobilePreview?.classList.add('bg-white', 'dark:bg-[#121212]', 'text-[#171717]', 'dark:text-white', 'shadow-xs', 'font-semibold');
+      tabMobilePreview?.classList.remove('text-[#737373]', 'dark:text-[#a1a1a1]');
+      tabMobileControls?.classList.remove('bg-white', 'dark:bg-[#121212]', 'text-[#171717]', 'dark:text-white', 'shadow-xs', 'font-semibold');
+      tabMobileControls?.classList.add('text-[#737373]', 'dark:text-[#a1a1a1]');
+
+      setTimeout(() => {
+        if (isFitMode) autoFitPaper();
+      }, 50);
+    } else {
+      controlsSidebar.classList.remove('hidden');
+      controlsSidebar.classList.add('block');
+      paperViewerMain.classList.add('hidden');
+      paperViewerMain.classList.remove('flex');
+
+      tabMobileControls?.classList.add('bg-white', 'dark:bg-[#121212]', 'text-[#171717]', 'dark:text-white', 'shadow-xs', 'font-semibold');
+      tabMobileControls?.classList.remove('text-[#737373]', 'dark:text-[#a1a1a1]');
+      tabMobilePreview?.classList.remove('bg-white', 'dark:bg-[#121212]', 'text-[#171717]', 'dark:text-white', 'shadow-xs', 'font-semibold');
+      tabMobilePreview?.classList.add('text-[#737373]', 'dark:text-[#a1a1a1]');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  tabMobilePreview?.addEventListener('click', () => showMobileTab('preview'));
+  tabMobileControls?.addEventListener('click', () => showMobileTab('controls'));
+  btnMobileEditGrid?.addEventListener('click', () => showMobileTab('controls'));
+  btnMobileApplyView?.addEventListener('click', () => showMobileTab('preview'));
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth >= 1024) {
+      if (controlsSidebar) {
+        controlsSidebar.classList.remove('hidden');
+        controlsSidebar.classList.add('block');
+      }
+      if (paperViewerMain) {
+        paperViewerMain.classList.remove('hidden');
+        paperViewerMain.classList.add('flex');
+      }
+    }
+    if (isFitMode) autoFitPaper();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
+      e.preventDefault();
+      doPrint();
+    }
+  });
+
+  // Dark Mode Toggle Trigger
+  const btnToggleTheme = document.getElementById('btn-toggle-theme');
+  btnToggleTheme?.addEventListener('click', () => {
+    const isDark = document.documentElement.classList.toggle('dark');
+    try {
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    } catch (e) {}
+  });
+
+  function openGuide() {
+    guideModal?.classList.remove('hidden');
+    guideModal?.classList.add('flex');
+  }
+
+  function closeGuide() {
+    guideModal?.classList.add('hidden');
+    guideModal?.classList.remove('flex');
+  }
+
+  btnOpenGuide?.addEventListener('click', openGuide);
+  btnCloseGuide?.addEventListener('click', closeGuide);
+  btnDismissGuide?.addEventListener('click', closeGuide);
+  guideModal?.addEventListener('click', (e) => {
+    if (e.target === guideModal) closeGuide();
+  });
+
+  syncControlsToState();
+  render();
+</script>

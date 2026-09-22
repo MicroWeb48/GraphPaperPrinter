@@ -1,0 +1,87 @@
+---
+// src/pages/500.astro - 500 Internal Error Page
+import Layout from '../layouts/Layout.astro';
+
+const pageTitle = "500: Vector Engine Discrepancy · Graph Paper Printer";
+const pageDesc = "An unexpected rendering discrepancy occurred while processing your request. Return to the generator to restart your canvas session.";
+---
+
+<Layout title={pageTitle} description={pageDesc} noindex={true}>
+  
+  <div class="min-h-[75vh] w-full flex items-center justify-center py-16 px-4 sm:px-6 hero-mesh-bg">
+    <div class="max-w-xl w-full text-center space-y-8">
+      
+      <!-- Engine Visual Illustration Card (Clean & Non-overlapping) -->
+      <div class="relative mx-auto w-72 sm:w-80 h-36 rounded-2xl border border-red-200 dark:border-red-900/50 bg-white dark:bg-[#121212] shadow-xl p-4 flex flex-col items-center justify-between overflow-hidden">
+        <!-- Background Grid SVG Pattern with red tint -->
+        <svg class="absolute inset-0 w-full h-full opacity-20 dark:opacity-10 pointer-events-none text-red-500" width="100%" height="100%">
+          <defs>
+            <pattern id="error-500-grid-pattern" width="16" height="16" patternUnits="userSpaceOnUse">
+              <path d="M 16 0 L 0 0 0 16" fill="none" stroke="currentColor" stroke-width="0.75" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#error-500-grid-pattern)" />
+        </svg>
+
+        <!-- Top Meta Bar -->
+        <div class="relative z-10 w-full flex items-center justify-between text-[10px] font-mono text-red-500/80">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-1.5 w-1.5 rounded-full bg-red-500 animate-pulse"></span>
+            <span>fault: matrix_overflow</span>
+          </span>
+          <span class="rounded-[4px] bg-red-500/10 text-red-500 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider">
+            System Error
+          </span>
+        </div>
+
+        <!-- Center 500 Number -->
+        <div class="relative z-10 text-4xl sm:text-5xl font-mono font-bold tracking-tight text-red-600 dark:text-red-400 my-auto">
+          500
+        </div>
+
+        <!-- Bottom Subtitle -->
+        <div class="relative z-10 text-[10px] font-mono text-[#8f8f8f] dark:text-[#737373]">
+          Vector Canvas Engine Interrupted
+        </div>
+      </div>
+
+      <!-- Text Headings -->
+      <div class="space-y-3">
+        <div class="inline-flex items-center gap-1.5 rounded-full border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/20 px-3 py-1 text-xs font-mono text-red-800 dark:text-red-300">
+          <span>⚠️</span>
+          <span>Error 500: Internal System Discrepancy</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">
+          Vector engine calculation failed.
+        </h1>
+        <p class="text-xs sm:text-sm text-[#4d4d4d] dark:text-[#a1a1a1] max-w-md mx-auto leading-relaxed">
+          An unexpected issue prevented this page from rendering properly. You can safely reload or return to the clean generator dashboard.
+        </p>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button 
+          onclick="window.location.reload()" 
+          class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 px-5 py-2.5 text-xs sm:text-sm font-medium text-white shadow-md hover:opacity-95 transition-opacity cursor-pointer"
+        >
+          <span>🔄 Reload Page</span>
+        </button>
+        <a 
+          href="/" 
+          class="inline-flex items-center gap-1.5 rounded-xl border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#121212] px-4 py-2.5 text-xs sm:text-sm font-medium text-[#171717] dark:text-[#ededed] hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] transition-all shadow-xs"
+        >
+          <span>Return to Generator</span>
+          <span>→</span>
+        </a>
+      </div>
+
+      <!-- Report Issue Link -->
+      <div class="text-xs text-[#8f8f8f] dark:text-[#737373]">
+        Encountering a recurring bug? <a href="/contact-us" class="text-[#006fee] hover:underline">Report it to our engineers</a>.
+      </div>
+
+    </div>
+  </div>
+
+</Layout>

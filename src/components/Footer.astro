@@ -1,0 +1,111 @@
+---
+// Footer.astro - Vercel Geist Site Footer
+import { PRESETS } from '../lib/presets';
+---
+
+<footer class="w-full border-t border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#0a0a0a] py-12 px-4 sm:px-6">
+  <div class="mx-auto max-w-7xl">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 pb-12 border-b border-[#ebebeb] dark:border-[#262626]">
+      
+      <!-- Brand column -->
+      <div class="space-y-3 lg:col-span-2">
+        <div class="flex items-center gap-2">
+          <div class="flex h-6 w-6 items-center justify-center rounded-[6px] bg-[#171717] dark:bg-[#ededed] text-white dark:text-[#171717] text-xs">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18" />
+            </svg>
+          </div>
+          <a href="/" class="text-sm font-semibold tracking-tight text-[#171717] dark:text-[#ededed] hover:opacity-80 transition-opacity">
+            graph-paper-printer.com
+          </a>
+        </div>
+        <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed max-w-sm">
+          The open, high-precision vector graph paper generator for students, teachers, engineers, architects, and RPG gamers. 100% client-side rendering with mathematically exact 1:1 physical printing.
+        </p>
+        <div class="text-[11px] font-mono text-[#8f8f8f] dark:text-[#737373]">
+          True 1:1 Scale · 100% Vector PDF · Instant Browser Print · No Account Required
+        </div>
+      </div>
+
+      <!-- Quick Templates -->
+      <div>
+        <h4 class="text-xs font-mono uppercase tracking-widest text-[#8f8f8f] dark:text-[#737373] mb-3">Popular Grids</h4>
+        <ul class="space-y-2 text-xs text-[#4d4d4d] dark:text-[#a1a1a1]">
+          {PRESETS.slice(0, 5).map(preset => (
+            <li>
+              <a href={`/grid/${preset.slug}`} class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors">
+                {preset.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Advanced Grids -->
+      <div>
+        <h4 class="text-xs font-mono uppercase tracking-widest text-[#8f8f8f] dark:text-[#737373] mb-3">Specialty Patterns</h4>
+        <ul class="space-y-2 text-xs text-[#4d4d4d] dark:text-[#a1a1a1]">
+          {PRESETS.slice(5).map(preset => (
+            <li>
+              <a href={`/grid/${preset.slug}`} class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors">
+                {preset.name}
+              </a>
+            </li>
+          ))}
+          <li>
+            <a href="/grid/dot-grid-bullet-journal" class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors">
+              Dot Grid Matrix (5mm)
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Legal & Company -->
+      <div>
+        <h4 class="text-xs font-mono uppercase tracking-widest text-[#8f8f8f] dark:text-[#737373] mb-3">About & Legal</h4>
+        <ul class="space-y-2 text-xs text-[#4d4d4d] dark:text-[#a1a1a1]">
+          <li>
+            <a href="/about-us" class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors flex items-center gap-1.5">
+              <span>About Us</span>
+            </a>
+          </li>
+          <li>
+            <a href="/privacy-policy" class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors flex items-center gap-1.5">
+              <span>Privacy Policy</span>
+            </a>
+          </li>
+          <li>
+            <a href="/terms-and-conditions" class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors flex items-center gap-1.5">
+              <span>Terms & Conditions</span>
+            </a>
+          </li>
+          <li>
+            <a href="/contact-us" class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors flex items-center gap-1.5">
+              <span>Contact Us</span>
+            </a>
+          </li>
+          <li>
+            <a href="/#faq-section" class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors flex items-center gap-1.5">
+              <span>FAQs & Guide</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Bottom copyright and links -->
+    <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#8f8f8f] dark:text-[#737373]">
+      <div>
+        &copy; {new Date().getFullYear()} <a href="https://graph-paper-printer.com" class="hover:underline text-[#171717] dark:text-[#ededed]">graph-paper-printer.com</a>. Free for academic, personal, and commercial printing.
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
+        <a href="/" class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors">Generator</a>
+        <a href="/about-us" class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors">About Us</a>
+        <a href="/contact-us" class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors">Contact Us</a>
+        <a href="/privacy-policy" class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors">Privacy Policy</a>
+        <a href="/terms-and-conditions" class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors">Terms & Conditions</a>
+      </div>
+    </div>
+  </div>
+</footer>

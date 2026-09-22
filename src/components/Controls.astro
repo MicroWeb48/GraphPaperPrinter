@@ -1,0 +1,468 @@
+---
+// Controls.astro - Sidebar Control Panel for Graph Paper Customization
+---
+
+<aside id="controls-sidebar" class="w-full lg:w-80 shrink-0 border-r border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#0a0a0a] p-4 lg:p-5 overflow-y-auto max-h-none lg:max-h-[calc(100vh-3.5rem)] space-y-4 sm:space-y-5 transition-colors hidden lg:block">
+  
+  <!-- SECTION 1: Paper & Layout -->
+  <div class="rounded-[12px] border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#121212] p-4 shadow-xs">
+    <div class="flex items-center justify-between mb-3">
+      <span class="text-[11px] font-mono uppercase tracking-widest text-[#8f8f8f] dark:text-[#707070]">Page Setup</span>
+      <span id="label-dimensions" class="text-[11px] font-mono text-[#4d4d4d] dark:text-[#a1a1a1]">215.9 × 279.4 mm</span>
+    </div>
+
+    <!-- Paper Size Select -->
+    <div class="space-y-1.5 mb-3">
+      <label for="input-paper-size" class="text-xs font-medium text-[#171717] dark:text-[#ededed]">Paper Size</label>
+      <select 
+        id="input-paper-size" 
+        class="w-full rounded-[6px] border border-[#ebebeb] dark:border-[#2e2e2e] bg-[#fafafa] dark:bg-[#1a1a1a] px-2.5 py-1.5 text-xs text-[#171717] dark:text-[#ededed] focus:border-[#0070f3] focus:bg-white dark:focus:bg-[#222222] focus:outline-none transition-colors cursor-pointer"
+      >
+        <option value="letter" selected>US Letter (8.5 × 11 in)</option>
+        <option value="a4">A4 (210 × 297 mm)</option>
+        <option value="legal">US Legal (8.5 × 14 in)</option>
+        <option value="tabloid">Tabloid / 11x17 (11 × 17 in)</option>
+        <option value="a3">A3 (297 × 420 mm)</option>
+        <option value="a5">A5 (148 × 210 mm)</option>
+      </select>
+    </div>
+
+    <!-- Orientation Toggle Pills -->
+    <div class="space-y-1.5 mb-3">
+      <label class="text-xs font-medium text-[#171717] dark:text-[#ededed]">Orientation</label>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button 
+          id="btn-orient-portrait" 
+          type="button" 
+          data-orientation="portrait"
+          class="orientation-btn flex items-center justify-center gap-1.5 rounded-[6px] border border-[#171717] dark:border-white bg-[#171717] dark:bg-white px-2.5 py-1.5 text-xs font-medium text-white dark:text-black transition-all cursor-pointer shadow-xs"
+        >
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="5" y="2" width="14" height="20" rx="2" />
+          </svg>
+          <span>Portrait</span>
+        </button>
+        <button 
+          id="btn-orient-landscape" 
+          type="button" 
+          data-orientation="landscape"
+          class="orientation-btn flex items-center justify-center gap-1.5 rounded-[6px] border border-[#ebebeb] dark:border-[#2e2e2e] bg-[#fafafa] dark:bg-[#1a1a1a] px-2.5 py-1.5 text-xs font-medium text-[#4d4d4d] dark:text-[#a1a1a1] hover:bg-[#f2f2f2] dark:hover:bg-[#262626] hover:text-[#171717] dark:hover:text-white transition-all cursor-pointer"
+        >
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="5" width="20" height="14" rx="2" />
+          </svg>
+          <span>Landscape</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Margins Slider & 2-Decimal Number Input -->
+    <div class="space-y-1.5">
+      <div class="flex items-center justify-between">
+        <label for="input-margin" class="text-xs font-medium text-[#171717] dark:text-[#ededed]">Page Margins</label>
+        <div class="flex items-center gap-1">
+          <input 
+            id="input-margin-num" 
+            type="number" 
+            min="0" 
+            max="50" 
+            step="0.01" 
+            value="10.00" 
+            class="w-16 rounded-[4px] border border-[#ebebeb] dark:border-[#2e2e2e] bg-[#fafafa] dark:bg-[#1a1a1a] px-1.5 py-0.5 text-right font-mono text-xs font-medium text-[#171717] dark:text-[#ededed] focus:border-[#0070f3] focus:bg-white dark:focus:bg-[#222222] focus:outline-none transition-colors"
+            title="Manual Page Margin (up to 2 decimals)"
+          />
+          <span class="text-[11px] font-mono text-[#8f8f8f] dark:text-[#707070]">mm</span>
+        </div>
+      </div>
+      <input 
+        id="input-margin" 
+        type="range" 
+        min="0" 
+        max="30" 
+        step="0.01" 
+        value="10" 
+        class="w-full accent-[#171717] dark:accent-white cursor-pointer"
+      />
+      <div class="flex items-center justify-between text-[10px] text-[#8f8f8f] dark:text-[#707070]">
+        <button type="button" class="btn-quick-margin hover:text-[#171717] dark:hover:text-white cursor-pointer" data-val="0">None (0mm)</button>
+        <button type="button" class="btn-quick-margin hover:text-[#171717] dark:hover:text-white cursor-pointer" data-val="10">Standard (10mm)</button>
+        <button type="button" class="btn-quick-margin hover:text-[#171717] dark:hover:text-white cursor-pointer" data-val="12.7">0.5 inch</button>
+        <button type="button" class="btn-quick-margin hover:text-[#171717] dark:hover:text-white cursor-pointer" data-val="20">Wide (20mm)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: Grid Pattern & Geometry -->
+  <div class="rounded-[12px] border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#121212] p-4 shadow-xs">
+    <div class="flex items-center justify-between mb-3">
+      <span class="text-[11px] font-mono uppercase tracking-widest text-[#8f8f8f] dark:text-[#707070]">Grid Geometry</span>
+    </div>
+
+    <!-- Grid Type Dropdown -->
+    <div class="space-y-1.5 mb-3">
+      <label for="input-grid-type" class="text-xs font-medium text-[#171717] dark:text-[#ededed]">Grid Pattern</label>
+      <select 
+        id="input-grid-type" 
+        class="w-full rounded-[6px] border border-[#ebebeb] dark:border-[#2e2e2e] bg-[#fafafa] dark:bg-[#1a1a1a] px-2.5 py-1.5 text-xs text-[#171717] dark:text-[#ededed] focus:border-[#0070f3] focus:bg-white dark:focus:bg-[#222222] focus:outline-none transition-colors cursor-pointer"
+      >
+        <option value="square" selected>Standard Square / Cartesian</option>
+        <option value="dot">Dot Grid Matrix</option>
+        <option value="isometric">Isometric 3D Triangular Grid</option>
+        <option value="hex">Hexagonal Grid (Tabletop & Chem)</option>
+        <option value="cornell">Cornell Note-Taking Grid</option>
+        <option value="polar">Polar Coordinate (Radar)</option>
+        <option value="log">Logarithmic (Semi-Log / Log-Log)</option>
+      </select>
+    </div>
+
+    <!-- Grid Spacing Controls with Unit Switch & 2-Decimal Input -->
+    <div class="space-y-1.5 mb-3">
+       <div class="flex items-center justify-between">
+         <label for="input-spacing" class="text-xs font-medium text-[#171717] dark:text-[#ededed]">Grid Spacing / Pitch</label>
+         <div class="flex items-center gap-1 bg-[#f2f2f2] dark:bg-[#1c1c1c] p-0.5 rounded-full border border-[#ebebeb] dark:border-[#2e2e2e]">
+           <button 
+             id="btn-unit-mm" 
+             type="button" 
+             class="unit-btn rounded-full px-2 py-0.5 text-[10px] font-medium bg-[#171717] dark:bg-white text-white dark:text-black cursor-pointer shadow-xs"
+           >
+             mm
+           </button>
+           <button 
+             id="btn-unit-in" 
+             type="button" 
+             class="unit-btn rounded-full px-2 py-0.5 text-[10px] font-medium text-[#4d4d4d] dark:text-[#a1a1a1] hover:text-[#171717] dark:hover:text-white cursor-pointer"
+           >
+             inch
+           </button>
+         </div>
+       </div>
+
+       <div class="flex items-center gap-2">
+         <input 
+           id="input-spacing" 
+           type="range" 
+           min="1" 
+           max="30" 
+           step="0.01" 
+           value="5" 
+           class="w-full accent-[#171717] dark:accent-white cursor-pointer"
+         />
+         <div class="flex items-center gap-1 shrink-0">
+           <input 
+             id="input-spacing-num" 
+             type="number" 
+             min="0.5" 
+             max="50" 
+             step="0.01" 
+             value="5.00" 
+             class="w-16 rounded-[4px] border border-[#ebebeb] dark:border-[#2e2e2e] bg-[#fafafa] dark:bg-[#1a1a1a] px-1.5 py-0.5 text-right font-mono text-xs font-semibold text-[#171717] dark:text-[#ededed] focus:border-[#0070f3] focus:bg-white dark:focus:bg-[#222222] focus:outline-none transition-colors"
+             title="Manual Grid Spacing / Pitch (up to 2 decimals)"
+           />
+           <span id="label-spacing-unit" class="text-[11px] font-mono text-[#8f8f8f] dark:text-[#707070] w-6">mm</span>
+         </div>
+       </div>
+
+       <!-- Quick Spacing Shortcuts -->
+       <div id="shortcuts-mm" class="flex flex-wrap gap-1 pt-1">
+         <button type="button" class="btn-quick-space rounded-[4px] border border-[#ebebeb] dark:border-[#2e2e2e] bg-[#fafafa] dark:bg-[#1a1a1a] px-1.5 py-0.5 text-[10px] font-mono text-[#4d4d4d] dark:text-[#a1a1a1] hover:bg-white dark:hover:bg-[#262626] hover:text-[#171717] dark:hover:text-white cursor-pointer" data-mm="2.5">2.5mm</button>
+         <button type="button" class="btn-quick-space rounded-[4px] border border-[#ebebeb] dark:border-[#2e2e2e] bg-[#fafafa] dark:bg-[#1a1a1a] px-1.5 py-0.5 text-[10px] font-mono text-[#4d4d4d] dark:text-[#a1a1a1] hover:bg-white dark:hover:bg-[#262626] hover:text-[#171717] dark:hover:text-white cursor-pointer" data-mm="5">5mm</button>
+         <button type="button" class="btn-quick-space rounded-[4px] border border-[#ebebeb] dark:border-[#2e2e2e] bg-[#fafafa] dark:bg-[#1a1a1a] px-1.5 py-0.5 text-[10px] font-mono text-[#4d4d4d] dark:text-[#a1a1a1] hover:bg-white dark:hover:bg-[#262626] hover:text-[#171717] dark:hover:text-white cursor-pointer" data-mm="7">7mm</button>
+         <button type="button" class="btn-quick-space rounded-[4px] border border-[#ebebeb] dark:border-[#2e2e2e] bg-[#fafafa] dark:bg-[#1a1a1a] px-1.5 py-0.5 text-[10px] font-mono text-[#4d4d4d] dark:text-[#a1a1a1] hover:bg-white dark:hover:bg-[#262626] hover:text-[#171717] dark:hover:text-white cursor-pointer" data-mm="10">10mm (1cm)</button>
+       </div>
+
+       <div id="shortcuts-in" class="hidden flex flex-wrap gap-1 pt-1">
+         <button type="button" class="btn-quick-space-in rounded-[4px] border border-[#ebebeb] dark:border-[#2e2e2e] bg-[#fafafa] dark:bg-[#1a1a1a] px-1.5 py-0.5 text-[10px] font-mono text-[#4d4d4d] dark:text-[#a1a1a1] hover:bg-white dark:hover:bg-[#262626] hover:text-[#171717] dark:hover:text-white cursor-pointer" data-inch="0.1">0.1" (10/in)</button>
+         <button type="button" class="btn-quick-space-in rounded-[4px] border border-[#ebebeb] dark:border-[#2e2e2e] bg-[#fafafa] dark:bg-[#1a1a1a] px-1.5 py-0.5 text-[10px] font-mono text-[#4d4d4d] dark:text-[#a1a1a1] hover:bg-white dark:hover:bg-[#262626] hover:text-[#171717] dark:hover:text-white cursor-pointer" data-inch="0.125">1/8"</button>
+         <button type="button" class="btn-quick-space-in rounded-[4px] border border-[#ebebeb] dark:border-[#2e2e2e] bg-[#fafafa] dark:bg-[#1a1a1a] px-1.5 py-0.5 text-[10px] font-mono text-[#4d4d4d] dark:text-[#a1a1a1] hover:bg-white dark:hover:bg-[#262626] hover:text-[#171717] dark:hover:text-white cursor-pointer" data-inch="0.25">1/4" Quad</button>
+         <button type="button" class="btn-quick-space-in rounded-[4px] border border-[#ebebeb] dark:border-[#2e2e2e] bg-[#fafafa] dark:bg-[#1a1a1a] px-1.5 py-0.5 text-[10px] font-mono text-[#4d4d4d] dark:text-[#a1a1a1] hover:bg-white dark:hover:bg-[#262626] hover:text-[#171717] dark:hover:text-white cursor-pointer" data-inch="0.5">1/2"</button>
+         <button type="button" class="btn-quick-space-in rounded-[4px] border border-[#ebebeb] dark:border-[#2e2e2e] bg-[#fafafa] dark:bg-[#1a1a1a] px-1.5 py-0.5 text-[10px] font-mono text-[#4d4d4d] dark:text-[#a1a1a1] hover:bg-white dark:hover:bg-[#262626] hover:text-[#171717] dark:hover:text-white cursor-pointer" data-inch="1">1.0"</button>
+       </div>
+    </div>
+
+    <!-- Live Grid Counts Badge -->
+    <div class="flex items-center justify-between text-[11px] font-mono text-[#4d4d4d] dark:text-[#a1a1a1] bg-[#fafafa] dark:bg-[#1a1a1a] px-2.5 py-1.5 rounded-[6px] border border-[#ebebeb] dark:border-[#2e2e2e]">
+      <span>Grid Size:</span>
+      <span id="label-grid-counts" class="text-[#171717] dark:text-[#ededed] font-semibold">39 Cols × 51 Rows</span>
+    </div>
+
+    <!-- Auto-Center Complete Squares Checkbox -->
+    <div class="flex items-center justify-between text-xs pt-2">
+      <span class="text-[#171717] dark:text-[#ededed] font-medium" title="Auto-center grid on page so all boxes are 100% whole complete squares with no cut-off fractions">Auto-Center Whole Cells</span>
+      <input id="input-snap-cells" type="checkbox" checked class="accent-[#171717] dark:accent-white cursor-pointer" />
+    </div>
+
+    <!-- Major Subdivision Lines (for Square / Cartesian) -->
+    <div id="group-major-lines" class="space-y-2 pt-2 border-t border-[#ebebeb] dark:border-[#262626]">
+      <div class="flex items-center justify-between">
+        <label for="input-major-freq" class="text-xs font-medium text-[#171717] dark:text-[#ededed]">Major Accent Line</label>
+        <select 
+          id="input-major-freq" 
+          class="rounded-[4px] border border-[#ebebeb] dark:border-[#2e2e2e] bg-[#fafafa] dark:bg-[#1a1a1a] px-2 py-1 text-[11px] text-[#171717] dark:text-[#ededed] focus:outline-none cursor-pointer"
+        >
+          <option value="0">None (Uniform)</option>
+          <option value="4">Every 4th (1" Quad)</option>
+          <option value="5" selected>Every 5th (2.5cm)</option>
+          <option value="10">Every 10th (10 Sq/In)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Hexagon Orientation Specific Settings -->
+    <div id="group-hex-settings" class="hidden space-y-2 pt-2 border-t border-[#ebebeb] dark:border-[#262626]">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-medium text-[#171717] dark:text-[#ededed]">Hex Orientation</span>
+        <div class="flex items-center gap-1">
+          <button id="btn-hex-pointy" type="button" class="hex-btn rounded-[4px] bg-[#171717] dark:bg-white text-white dark:text-black px-2 py-0.5 text-[10px] cursor-pointer" data-hex="pointy">Pointy Top</button>
+          <button id="btn-hex-flat" type="button" class="hex-btn rounded-[4px] bg-[#f2f2f2] dark:bg-[#262626] text-[#4d4d4d] dark:text-[#a1a1a1] px-2 py-0.5 text-[10px] cursor-pointer" data-hex="flat">Flat Top</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Polar Specific Settings -->
+    <div id="group-polar-settings" class="hidden space-y-2 pt-2 border-t border-[#ebebeb] dark:border-[#262626]">
+      <div class="flex items-center justify-between">
+        <label for="input-polar-step" class="text-xs font-medium text-[#171717] dark:text-[#ededed]">Radial Rays Interval</label>
+        <select id="input-polar-step" class="rounded-[4px] border border-[#ebebeb] dark:border-[#2e2e2e] bg-[#fafafa] dark:bg-[#1a1a1a] px-2 py-1 text-[11px] text-[#171717] dark:text-[#ededed] focus:outline-none cursor-pointer">
+          <option value="10">10° Intervals</option>
+          <option value="15" selected>15° Intervals</option>
+          <option value="30">30° Intervals</option>
+          <option value="45">45° Intervals</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Log Specific Settings -->
+    <div id="group-log-settings" class="hidden space-y-2.5 pt-2 border-t border-[#ebebeb] dark:border-[#262626]">
+      <div class="flex items-center justify-between">
+        <label for="input-log-mode" class="text-xs font-medium text-[#171717] dark:text-[#ededed]">Log Axis Mode</label>
+        <select id="input-log-mode" class="rounded-[4px] border border-[#ebebeb] dark:border-[#2e2e2e] bg-[#fafafa] dark:bg-[#1a1a1a] px-2 py-1 text-[11px] text-[#171717] dark:text-[#ededed] focus:outline-none cursor-pointer">
+          <option value="semi-y" selected>Semi-Log (Vertical Log Y)</option>
+          <option value="semi-x">Semi-Log (Horizontal Log X)</option>
+          <option value="log-log">Log-Log (Both Axes Log)</option>
+        </select>
+      </div>
+
+      <div class="flex items-center justify-between">
+        <label for="input-log-decades" class="text-xs font-medium text-[#171717] dark:text-[#ededed]">Decade Cycles</label>
+        <select id="input-log-decades" class="rounded-[4px] border border-[#ebebeb] dark:border-[#2e2e2e] bg-[#fafafa] dark:bg-[#1a1a1a] px-2 py-1 text-[11px] text-[#171717] dark:text-[#ededed] focus:outline-none cursor-pointer">
+          <option value="1">1 Decade (1 to 10)</option>
+          <option value="2">2 Decades (1 to 100)</option>
+          <option value="3">3 Decades (1 to 1,000)</option>
+          <option value="4">4 Decades (10⁴)</option>
+          <option value="5" selected>5 Decades (10⁵)</option>
+        </select>
+      </div>
+
+      <div class="flex items-center justify-between text-xs pt-0.5">
+        <span class="text-[#171717] dark:text-[#ededed] font-medium">Show Axis Numbers</span>
+        <input id="input-log-labels" type="checkbox" checked class="accent-[#171717] dark:accent-white cursor-pointer" />
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SECTION 3: Line Styling & Color Palette -->
+  <div class="rounded-[12px] border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#121212] p-4 shadow-xs space-y-4">
+    <div class="flex items-center justify-between">
+      <span class="text-[11px] font-mono uppercase tracking-widest text-[#8f8f8f] dark:text-[#707070]">Styling & Color</span>
+    </div>
+
+    <!-- Color Swatches -->
+    <div class="space-y-1.5">
+      <label class="text-xs font-medium text-[#171717] dark:text-[#ededed]">Line Color</label>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="color-swatch-btn h-6 w-6 rounded-full border-2 border-white ring-2 ring-[#0284c7] shadow-xs cursor-pointer" data-color="#0284c7" style="background-color: #0284c7" title="Blueprint Cyan"></button>
+        <button type="button" class="color-swatch-btn h-6 w-6 rounded-full border-2 border-white ring-1 ring-[#ebebeb] shadow-xs cursor-pointer" data-color="#c0392b" style="background-color: #c0392b" title="Carmine Red (Classic Semi-Log)"></button>
+        <button type="button" class="color-swatch-btn h-6 w-6 rounded-full border-2 border-white ring-1 ring-[#ebebeb] shadow-xs cursor-pointer" data-color="#15803d" style="background-color: #15803d" title="Engineering Green"></button>
+        <button type="button" class="color-swatch-btn h-6 w-6 rounded-full border-2 border-white ring-1 ring-[#ebebeb] shadow-xs cursor-pointer" data-color="#475569" style="background-color: #475569" title="Graphite Slate"></button>
+        <button type="button" class="color-swatch-btn h-6 w-6 rounded-full border-2 border-white ring-1 ring-[#ebebeb] shadow-xs cursor-pointer" data-color="#94a3b8" style="background-color: #94a3b8" title="Subtle Light Gray"></button>
+        <button type="button" class="color-swatch-btn h-6 w-6 rounded-full border-2 border-white ring-1 ring-[#ebebeb] shadow-xs cursor-pointer" data-color="#1e293b" style="background-color: #1e293b" title="Deep Charcoal"></button>
+        <button type="button" class="color-swatch-btn h-6 w-6 rounded-full border-2 border-white ring-1 ring-[#ebebeb] shadow-xs cursor-pointer" data-color="#b45309" style="background-color: #b45309" title="Warm Sepia"></button>
+        
+        <!-- Custom Hex Input -->
+        <div class="relative flex items-center ml-auto">
+          <input 
+            id="input-line-color" 
+            type="color" 
+            value="#0284c7" 
+            class="h-6 w-6 rounded-full border-0 p-0 cursor-pointer overflow-hidden" 
+            title="Choose Custom Color"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- Inside Lines (Minor Grid / Cells) -->
+    <div class="space-y-2.5 pt-2 border-t border-[#ebebeb] dark:border-[#262626]">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-[#171717] dark:text-[#ededed]">Inside Lines (Cells)</span>
+        <span class="text-[10px] font-mono text-[#8f8f8f] dark:text-[#707070]">Sub-Grid</span>
+      </div>
+
+      <!-- Inside Line Weight -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label for="input-thickness" class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1]">Weight</label>
+          <div class="flex items-center gap-1">
+            <input 
+              id="input-thickness-num" 
+              type="number" 
+              min="0.05" 
+              max="5.00" 
+              step="0.01" 
+              value="0.35" 
+              class="w-16 rounded-[4px] border border-[#ebebeb] dark:border-[#2e2e2e] bg-[#fafafa] dark:bg-[#1a1a1a] px-1.5 py-0.5 text-right font-mono text-xs font-medium text-[#171717] dark:text-[#ededed] focus:border-[#0070f3] focus:bg-white dark:focus:bg-[#222222] focus:outline-none transition-colors"
+              title="Inside / Minor Line Weight in pt (up to 2 decimals)"
+            />
+            <span class="text-[11px] font-mono text-[#8f8f8f] dark:text-[#707070]">pt</span>
+          </div>
+        </div>
+        <input 
+          id="input-thickness" 
+          type="range" 
+          min="0.05" 
+          max="3.0" 
+          step="0.01" 
+          value="0.35" 
+          class="w-full accent-[#171717] dark:accent-white cursor-pointer"
+        />
+      </div>
+
+      <!-- Inside Line Opacity -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label for="input-opacity" class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1]">Opacity</label>
+          <div class="flex items-center gap-1">
+            <input 
+              id="input-opacity-num" 
+              type="number" 
+              min="5" 
+              max="100" 
+              step="1" 
+              value="60" 
+              class="w-16 rounded-[4px] border border-[#ebebeb] dark:border-[#2e2e2e] bg-[#fafafa] dark:bg-[#1a1a1a] px-1.5 py-0.5 text-right font-mono text-xs font-medium text-[#171717] dark:text-[#ededed] focus:border-[#0070f3] focus:bg-white dark:focus:bg-[#222222] focus:outline-none transition-colors"
+              title="Inside / Minor Line Opacity %"
+            />
+            <span class="text-[11px] font-mono text-[#8f8f8f] dark:text-[#707070]">%</span>
+          </div>
+        </div>
+        <input 
+          id="input-opacity" 
+          type="range" 
+          min="0.05" 
+          max="1.0" 
+          step="0.01" 
+          value="0.60" 
+          class="w-full accent-[#171717] dark:accent-white cursor-pointer"
+        />
+      </div>
+    </div>
+
+    <!-- Main / Block Lines (Major Grid / Accents / Decades) -->
+    <div id="group-major-styling" class="space-y-2.5 pt-2 border-t border-[#ebebeb] dark:border-[#262626]">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-[#171717] dark:text-[#ededed]">Main / Block Lines</span>
+        <span class="text-[10px] font-mono text-[#8f8f8f] dark:text-[#707070]">Major Grid</span>
+      </div>
+
+      <!-- Major Line Weight -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label for="input-major-thickness" class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1]">Weight</label>
+          <div class="flex items-center gap-1">
+            <input 
+              id="input-major-thickness-num" 
+              type="number" 
+              min="0.05" 
+              max="5.00" 
+              step="0.01" 
+              value="0.80" 
+              class="w-16 rounded-[4px] border border-[#ebebeb] dark:border-[#2e2e2e] bg-[#fafafa] dark:bg-[#1a1a1a] px-1.5 py-0.5 text-right font-mono text-xs font-medium text-[#171717] dark:text-[#ededed] focus:border-[#0070f3] focus:bg-white dark:focus:bg-[#222222] focus:outline-none transition-colors"
+              title="Main / Major Line Weight in pt (up to 2 decimals)"
+            />
+            <span class="text-[11px] font-mono text-[#8f8f8f] dark:text-[#707070]">pt</span>
+          </div>
+        </div>
+        <input 
+          id="input-major-thickness" 
+          type="range" 
+          min="0.1" 
+          max="5.0" 
+          step="0.01" 
+          value="0.80" 
+          class="w-full accent-[#171717] dark:accent-white cursor-pointer"
+        />
+      </div>
+
+      <!-- Major Line Opacity -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label for="input-major-opacity" class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1]">Opacity</label>
+          <div class="flex items-center gap-1">
+            <input 
+              id="input-major-opacity-num" 
+              type="number" 
+              min="5" 
+              max="100" 
+              step="1" 
+              value="95" 
+              class="w-16 rounded-[4px] border border-[#ebebeb] dark:border-[#2e2e2e] bg-[#fafafa] dark:bg-[#1a1a1a] px-1.5 py-0.5 text-right font-mono text-xs font-medium text-[#171717] dark:text-[#ededed] focus:border-[#0070f3] focus:bg-white dark:focus:bg-[#222222] focus:outline-none transition-colors"
+              title="Main / Major Line Opacity %"
+            />
+            <span class="text-[11px] font-mono text-[#8f8f8f] dark:text-[#707070]">%</span>
+          </div>
+        </div>
+        <input 
+          id="input-major-opacity" 
+          type="range" 
+          min="0.05" 
+          max="1.0" 
+          step="0.01" 
+          value="0.95" 
+          class="w-full accent-[#171717] dark:accent-white cursor-pointer"
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: Header & Student Title Block -->
+  <div class="rounded-[12px] border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#121212] p-4 shadow-xs">
+    <div class="flex items-center justify-between mb-3">
+      <span class="text-[11px] font-mono uppercase tracking-widest text-[#8f8f8f] dark:text-[#707070]">Title Header</span>
+      <label class="relative inline-flex items-center cursor-pointer">
+        <input id="input-include-header" type="checkbox" class="sr-only peer" />
+        <div class="w-7 h-4 bg-[#ebebeb] dark:bg-[#262626] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-[#171717] dark:peer-checked:bg-white dark:peer-checked:after:border-black"></div>
+      </label>
+    </div>
+
+    <div id="group-header-options" class="hidden space-y-3">
+      <div class="space-y-1">
+        <label for="input-header-title" class="text-xs font-medium text-[#171717] dark:text-[#ededed]">Page Title</label>
+        <input 
+          id="input-header-title" 
+          type="text" 
+          value="Project / Notes" 
+          placeholder="e.g., Physics Lab #3" 
+          class="w-full rounded-[6px] border border-[#ebebeb] dark:border-[#2e2e2e] bg-[#fafafa] dark:bg-[#1a1a1a] px-2.5 py-1.5 text-xs text-[#171717] dark:text-[#ededed] focus:border-[#0070f3] focus:bg-white dark:focus:bg-[#222222] focus:outline-none transition-colors"
+        />
+      </div>
+
+      <div class="flex items-center justify-between">
+        <span class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1]">Name / Date Lines</span>
+        <input id="input-header-name-date" type="checkbox" checked class="accent-[#171717] dark:accent-white cursor-pointer" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Quick Action Floating Bar inside Controls -->
+  <div class="lg:hidden sticky bottom-0 z-30 -mx-4 -mb-4 sm:-mx-5 sm:-mb-5 p-3 bg-white/95 dark:bg-[#121212]/95 backdrop-blur-md border-t border-[#ebebeb] dark:border-[#262626] flex items-center gap-2 shadow-lg">
+    <button 
+      id="btn-mobile-apply-view" 
+      type="button" 
+      class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-[8px] bg-[#0070f3] hover:bg-[#0060df] text-white py-2.5 text-xs font-semibold shadow-xs transition-all cursor-pointer"
+    >
+      <span>👁️</span>
+      <span>View Live Paper Preview</span>
+    </button>
+  </div>
+</aside>

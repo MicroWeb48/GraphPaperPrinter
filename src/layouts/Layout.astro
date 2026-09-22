@@ -1,23 +1,238 @@
+---
+// Layout.astro - Main Vercel Geist Site Layout
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  activeSlug?: string;
+  schemaData?: object;
+  noindex?: boolean;
+}
+
+const {
+  title = "Print Graph Paper Free · Printable Graph Paper PDF & Generator Online",
+  description = "Print graph paper free online with exact 100% 1:1 scale. Generate custom printable graph paper PDF templates: 5mm metric, 1/4 inch quad, dot grid, isometric 3D, hex, & Cornell notes. Free instant vector PDF download.",
+  activeSlug,
+  schemaData,
+  noindex = false
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, "https://graph-paper-printer.com").href;
+const ogImageUrl = "https://graph-paper-printer.com/og-image.svg";
+
+const defaultSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://graph-paper-printer.com/#webapp",
+      "name": "Graph Paper Printer",
+      "url": "https://graph-paper-printer.com",
+      "description": "Free online graph paper printer and vector PDF generator with exact 1:1 physical scale precision for US Letter, A4, and large formats.",
+      "applicationCategory": "DesignApplication, UtilitiesApplication, EducationalApplication",
+      "operatingSystem": "All",
+      "browserRequirements": "Requires JavaScript. Requires HTML5.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "featureList": [
+        "Print Graph Paper Free Online",
+        "1:1 Physical Scale Vector PDF Export",
+        "Printable Graph Paper PDF Templates",
+        "Dual Line Hierarchy Controls (Major & Minor Line Thickness and Opacity)",
+        "5mm Metric, 1/4 Inch Quad, and 10 Squares Per Inch Engineering Grids",
+        "Isometric 3D and Hexagonal Tabletop RPG Battlemap Grids",
+        "Dot Grid Matrix for Bullet Journaling and UI Wireframing",
+        "Cornell Note-Taking Grid System",
+        "Polar Coordinate and Multi-Decade Logarithmic Paper",
+        "Built-in 50mm Calibration Accuracy Check Bar"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://graph-paper-printer.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is a Graph paper?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Graph paper (also known as grid paper, coordinate paper, or squared paper) is writing and drawing paper printed with fine lines or dots that form a regular square, triangular, or hexagonal grid. It is used as a precision layout guide for plotting mathematical functions, graphing data, drawing engineering schematics, drafting 3D projections, and taking structured notes."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "how to print graph paper?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "To print graph paper with 100% physical accuracy: 1) Select your desired grid template (e.g., 5mm metric or 1/4 inch quad), 2) Customize line weights and paper size, 3) Click 'Download PDF' or 'Print', and 4) In your print dialog (Chrome, Acrobat, macOS Preview), set Scale to '100%' or 'Actual Size' and disable 'Fit to Page' to prevent resizing."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is graph paper used for?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Graph paper is widely used for: mathematics (algebra, geometry, calculus coordinate plotting), science and engineering (physics experiments, circuit design, lab notes), architecture (floor plans, axonometric sketches), tabletop gaming (D&D battlemaps, hex crawls), art and crafts (bullet journaling, cross-stitch, pixel art), and structured note-taking (Cornell notes)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is graph paper A4?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Graph paper comes in multiple standard sheet sizes. A4 (210 × 297 mm) is the international standard, while US Letter (8.5 × 11 inches) is standard in North America. Graph Paper Printer supports A4, US Letter, US Legal (8.5 × 14 in), Tabloid (11 × 17 in), A3 (297 × 420 mm), and A5 (148 × 210 mm) in both portrait and landscape orientations."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What are the different types of graph paper?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The main types of graph paper include: Cartesian Quad Grid (standard squares like 5mm or 1/4\"), Engineering / Millimeter Grid (10 squares per inch with major accent lines), Dot Grid (matrix for bullet journaling), Isometric 3D Grid (30°/60° equilateral triangles for 3D sketching), Hexagonal Grid (honeycomb tiles for gaming and organic chemistry), Polar Coordinate Paper (concentric rings and radial angles), Logarithmic Paper (semi-log and log-log for exponential curves), and Cornell Note-Taking Paper."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I create graph paper online?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes! With Graph Paper Printer (graph-paper-printer.com), you can create, customize, and preview graph paper completely online in your browser with zero installation. You can adjust grid spacing, dual line weights, opacity, colors, and margins, and download crisp vector PDF files immediately."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is graph paper for math?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "While graph paper is an essential tool in math for plotting functions, graphing coordinates, and drawing geometric shapes, it is also extensively used in engineering design, architectural floor plans, bullet journaling, chemistry structures, game mapping, and embroidery."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How many types of graph paper can i generate?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You can generate 7 primary grid families with infinite custom variations: 1) Standard Square/Quad, 2) Dot Grid Matrix, 3) Isometric 3D Grid, 4) Hexagonal Grid, 5) Polar Coordinates, 6) Multi-Decade Logarithmic (Semi-Log and Log-Log), and 7) Cornell Note-Taking Paper."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is isometric graph used for?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Isometric graph paper uses a grid of 60° equilateral triangles (with 30° angles to the horizontal) to draw three-dimensional objects without perspective distortion. It is used for mechanical drafting, 3D architectural sketches, piping diagrams, interior planning, and isometric video game level design."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between a Graph paper and a Grid Paper?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Grid paper typically features uniform squares of equal line weight used for general writing and sketching. Graph paper usually refers to technical coordinate paper with a hierarchical structure (such as bold accent lines every 5th or 10th block), numbered axes, or specialized geometries (polar, isometric, logarithmic) specifically calibrated for mathematical plotting and precise measurement."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I print graph paper free online without a watermark or account?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes! Graph Paper Printer is completely free with no registration, no subscription, and no watermarks required. Simply click 'Clean Vector PDF (No Watermark)' from the download menu to save pristine sheets."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How can I verify that my printed grid is accurate?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "To verify print accuracy, place a physical ruler against the printed grid. On a 5mm metric sheet, 10 cells should measure exactly 50 millimeters (5.0 cm). On a 1/4 inch quad sheet, 4 cells should measure exactly 1.0 inch. If the ruler aligns with the printed lines, your print scaling is calibrated at exact 1:1 scale."
+          }
+        }
+      ]
+    }
+  ]
+};
+---
+
 <!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
-</html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalUrl} />
+    
+    <!-- Primary Meta Tags -->
+    <title>{title}</title>
+    <meta name="title" content={title} />
+    <meta name="description" content={description} />
+    <meta name="keywords" content="Print Graph Paper, print graph paper free, print graph paper pdf, how to print graph paper, free print graph paper, print graph paper online, Graph Paper Printer, Printable Graph Paper, printable graph paper pdf, graph paper template, 5mm graph paper, 1/4 inch grid, isometric graph paper, dot grid paper, hex grid, polar graph paper, cornell notes template, vector pdf graph paper" />
+    {noindex ? (
+      <meta name="robots" content="noindex, nofollow" />
+    ) : (
+      <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    )}
+    <meta name="author" content="graph-paper-printer.com" />
+    <meta name="theme-color" content="#171717" />
 
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content="Graph Paper Printer" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/svg+xml" />
+    <meta property="og:image:alt" content="Graph Paper Printer - Print Graph Paper Free Online (100% 1:1 Vector PDF)" />
+
+    <!-- Twitter Card -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content={canonicalUrl} />
+    <meta property="twitter:title" content={title} />
+    <meta property="twitter:description" content={description} />
+    <meta property="twitter:image" content={ogImageUrl} />
+    <meta property="twitter:image:alt" content="Graph Paper Printer - Print Graph Paper Free Online (100% 1:1 Vector PDF)" />
+
+    <!-- Google Fonts - Geist and Geist Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- Theme initialization to prevent FOUC -->
+    <script is:inline>
+      (function() {
+        const storedTheme = localStorage.getItem('theme');
+        const userPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (storedTheme === 'dark' || (!storedTheme && userPrefersDark)) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      })();
+    </script>
+
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json" set:html={JSON.stringify(schemaData || defaultSchema)} />
+  </head>
+  <body class="flex min-h-screen flex-col bg-[#fafafa] text-[#171717] dark:bg-[#0a0a0a] dark:text-[#ededed] antialiased transition-colors duration-200">
+    <div class="no-print">
+      <Header activeSlug={activeSlug} />
+    </div>
+
+    <main class="flex-1 flex flex-col">
+      <slot />
+    </main>
+
+    <div class="no-print">
+      <Footer />
+    </div>
+  </body>
+</html>

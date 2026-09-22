@@ -1,0 +1,115 @@
+---
+// PaperViewer.astro - Live Interactive SVG Canvas Viewport
+---
+
+<main id="paper-viewer-main" class="relative flex-1 flex flex-col min-w-0 bg-[#f2f2f2] dark:bg-[#000000] overflow-hidden transition-colors">
+  
+  <!-- Viewport Floating Top Toolbar (Zoom & Dimensions) -->
+  <div class="z-20 flex items-center justify-between border-b border-[#ebebeb] dark:border-[#262626] bg-white/90 dark:bg-[#121212]/90 px-3 sm:px-4 py-2 backdrop-blur-xs transition-colors">
+    
+    <!-- Dimension Badge -->
+    <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-[#f2f2f2] dark:bg-[#1c1c1c] px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-mono text-[#171717] dark:text-[#ededed] border border-[#ebebeb] dark:border-[#2e2e2e] truncate">
+        <span class="h-1.5 w-1.5 rounded-full bg-[#15803d] shrink-0"></span>
+        <span id="badge-paper-info" class="truncate">Letter · Portrait (8.5 × 11 in)</span>
+      </span>
+
+      <span id="badge-grid-info" class="hidden md:inline-flex rounded-full bg-[#fafafa] dark:bg-[#171717] px-2.5 py-1 text-xs font-mono text-[#8f8f8f] dark:text-[#a1a1a1] border border-[#ebebeb] dark:border-[#2e2e2e]">
+        5.0 mm Square · 0.50pt
+      </span>
+    </div>
+
+    <!-- Zoom Controls -->
+    <div class="flex items-center gap-0.5 sm:gap-1 bg-[#f2f2f2] dark:bg-[#1c1c1c] p-0.5 rounded-[8px] border border-[#ebebeb] dark:border-[#2e2e2e] shrink-0">
+      <button 
+        id="btn-zoom-out" 
+        type="button" 
+        class="flex h-7 w-7 items-center justify-center rounded-[6px] text-[#4d4d4d] dark:text-[#a1a1a1] hover:bg-white dark:hover:bg-[#262626] hover:text-[#171717] dark:hover:text-white transition-all cursor-pointer"
+        title="Zoom Out"
+      >
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 12h14" />
+        </svg>
+      </button>
+
+      <span id="label-zoom" class="w-10 sm:w-12 text-center font-mono text-[11px] font-medium text-[#171717] dark:text-[#ededed] select-none">
+        Fit
+      </span>
+
+      <button 
+        id="btn-zoom-in" 
+        type="button" 
+        class="flex h-7 w-7 items-center justify-center rounded-[6px] text-[#4d4d4d] dark:text-[#a1a1a1] hover:bg-white dark:hover:bg-[#262626] hover:text-[#171717] dark:hover:text-white transition-all cursor-pointer"
+        title="Zoom In"
+      >
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      </button>
+
+      <div class="h-4 w-px bg-[#ebebeb] dark:bg-[#2e2e2e] mx-0.5"></div>
+
+      <button 
+        id="btn-zoom-fit" 
+        type="button" 
+        class="flex h-7 px-1.5 sm:px-2 items-center justify-center rounded-[6px] text-[11px] font-medium text-[#4d4d4d] dark:text-[#a1a1a1] hover:bg-white dark:hover:bg-[#262626] hover:text-[#171717] dark:hover:text-white transition-all cursor-pointer"
+        title="Fit Page to Screen"
+      >
+        Fit
+      </button>
+      <button 
+        id="btn-zoom-100" 
+        type="button" 
+        class="hidden xs:flex h-7 px-1.5 sm:px-2 items-center justify-center rounded-[6px] text-[11px] font-medium text-[#4d4d4d] dark:text-[#a1a1a1] hover:bg-white dark:hover:bg-[#262626] hover:text-[#171717] dark:hover:text-white transition-all cursor-pointer"
+        title="100% Actual Scale"
+      >
+        100%
+      </button>
+    </div>
+  </div>
+
+  <!-- Interactive Scrollable Canvas Stage -->
+  <div id="viewer-container" class="relative flex-1 overflow-auto p-3 sm:p-8 flex items-center justify-center min-h-[420px] sm:min-h-[500px] bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#262626_1px,transparent_1px)] [background-size:16px_16px] bg-[#f2f2f2] dark:bg-[#0a0a0a]">
+    
+    <!-- Paper Sheet Wrapper -->
+    <div 
+      id="paper-wrapper" 
+      class="relative transition-transform duration-75 origin-center select-none"
+      style="transform: scale(0.85);"
+    >
+      <!-- Sheet with realistic shadow -->
+      <div 
+        id="print-stage" 
+        class="relative bg-white shadow-2xl dark:shadow-[0_0_50px_rgba(0,0,0,0.9)] rounded-[2px] ring-1 ring-black/5 dark:ring-white/10 overflow-hidden transition-all duration-150"
+        style="width: 215.9mm; height: 279.4mm;"
+      >
+        <!-- SVG container injected dynamically by grid-engine -->
+        <div id="svg-container" class="w-full h-full"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Floating Action Bar (Mobile only) -->
+  <div class="lg:hidden sticky bottom-0 z-30 border-t border-[#ebebeb] dark:border-[#262626] bg-white/95 dark:bg-[#121212]/95 backdrop-blur-md p-3 flex items-center gap-2 shadow-lg">
+    <button 
+      id="btn-mobile-edit-grid" 
+      type="button" 
+      class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-[8px] border border-[#ebebeb] dark:border-[#2e2e2e] bg-[#fafafa] dark:bg-[#1a1a1a] hover:bg-[#f2f2f2] dark:hover:bg-[#262626] py-2.5 text-xs font-semibold text-[#171717] dark:text-[#ededed] shadow-xs transition-all cursor-pointer"
+    >
+      <span>⚙️</span>
+      <span>Customize Grid</span>
+    </button>
+    <button 
+      id="btn-mobile-download-pdf" 
+      type="button" 
+      class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-[8px] bg-[#171717] dark:bg-white hover:bg-black dark:hover:bg-[#ededed] py-2.5 text-xs font-semibold text-white dark:text-black shadow-xs transition-all cursor-pointer active:scale-[0.98]"
+    >
+      <svg class="h-3.5 w-3.5 text-white dark:text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" />
+      </svg>
+      <span>Download PDF</span>
+    </button>
+  </div>
+
+</main>

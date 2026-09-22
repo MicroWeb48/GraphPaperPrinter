@@ -1,0 +1,6 @@
+# robots.txt for https://graph-paper-printer.com
+User-agent: *
+Allow: /
+
+# XML Sitemap
+Sitemap: https://graph-paper-printer.com/sitemap.xml

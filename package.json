@@ -1,18 +1,25 @@
 {
-  "name": "",
+  "name": "graph-paper-printer",
   "type": "module",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "engines": {
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
-    "astro": "astro"
+    "dev": "cross-env NAPI_RS_FORCE_WASI=1 astro dev",
+    "build": "cross-env NAPI_RS_FORCE_WASI=1 astro build",
+    "preview": "cross-env NAPI_RS_FORCE_WASI=1 astro preview",
+    "astro": "cross-env NAPI_RS_FORCE_WASI=1 astro"
   },
   "dependencies": {
-    "astro": "^7.3.3"
+    "@astrojs/compiler-binding-wasm32-wasi": "^0.4.1",
+    "@tailwindcss/vite": "^4.3.3",
+    "astro": "^7.3.3",
+    "jspdf": "^4.2.1",
+    "tailwindcss": "^4.3.3"
+  },
+  "devDependencies": {
+    "cross-env": "^7.0.3"
   },
   "allowScripts": {
     "esbuild": true
