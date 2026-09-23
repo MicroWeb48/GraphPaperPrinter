@@ -1,0 +1,3 @@
+# Cloudflare Pages custom headers
+# Leave empty or add security / caching headers.
+# Do NOT add global X-Robots-Tag: noindex here as it applies to graph-paper-printer.com
