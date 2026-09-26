@@ -1,5 +1,15 @@
 ---
 // HowToUseModal.astro - 100% Scale Printing & Calibration Guide Modal
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang } = Astro.props;
+const currentLang = lang || getLangFromUrl(Astro.url);
+const t = useTranslations(currentLang);
 ---
 
 <div id="guide-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 dark:bg-black/80 backdrop-blur-xs p-4 transition-all">
@@ -15,8 +25,8 @@
           </svg>
         </div>
         <div>
-          <h2 class="text-lg font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">Printing Guide & Scale Calibration</h2>
-          <p class="text-xs text-[#8f8f8f] dark:text-[#707070] font-mono">Ensure true 1:1 physical millimeter & inch dimensions</p>
+          <h2 class="text-lg font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">{t('guide.title')}</h2>
+          <p class="text-xs text-[#8f8f8f] dark:text-[#707070] font-mono">{t('guide.subtitle')}</p>
         </div>
       </div>
       <button 
@@ -39,68 +49,44 @@
         <div class="flex items-start gap-3">
           <span class="text-lg">⚠️</span>
           <div>
-            <h4 class="text-xs font-semibold uppercase tracking-wider text-[#0761d1] dark:text-[#38bdf8]">Important Printer Setting</h4>
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-[#0761d1] dark:text-[#38bdf8]">{t('guide.alertTitle')}</h4>
             <p class="text-xs text-[#171717] dark:text-[#ededed] mt-1 leading-relaxed">
-              When printing from your browser or PDF reader, always set the print scale to <strong>"100%"</strong> or <strong>"Actual Size"</strong>. Do <strong>NOT</strong> choose <em>"Fit to Page"</em> or <em>"Shrink to Fit"</em>, as this will distort the grid by 3%–5%.
+              {t('guide.alertDesc')}
             </p>
           </div>
         </div>
       </div>
 
-      <!-- 3 Quick Steps to Accurate Printing -->
+      <!-- Quick Steps to Accurate Printing -->
       <div>
-        <h3 class="text-xs font-mono uppercase tracking-widest text-[#8f8f8f] dark:text-[#707070] mb-3">Printer Checklist</h3>
+        <h3 class="text-xs font-mono uppercase tracking-widest text-[#8f8f8f] dark:text-[#707070] mb-3">{t('guide.checklist')}</h3>
         <div class="space-y-2.5">
           <div class="flex items-start gap-3 rounded-[8px] border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#1a1a1a] p-3 text-xs">
             <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#171717] dark:bg-white text-[10px] font-mono text-white dark:text-black">1</span>
             <div>
-              <strong class="text-[#171717] dark:text-[#ededed]">Match Paper Size:</strong> <span class="text-[#4d4d4d] dark:text-[#a1a1a1]">Make sure your physical printer tray has the exact paper selected in the generator (e.g., US Letter 8.5×11" or A4).</span>
+              <strong class="text-[#171717] dark:text-[#ededed]">{t('guide.step1Title')}:</strong> <span class="text-[#4d4d4d] dark:text-[#a1a1a1]">{t('guide.step1Desc')}</span>
             </div>
           </div>
 
           <div class="flex items-start gap-3 rounded-[8px] border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#1a1a1a] p-3 text-xs">
             <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#171717] dark:bg-white text-[10px] font-mono text-white dark:text-black">2</span>
             <div>
-              <strong class="text-[#171717] dark:text-[#ededed]">Select Vector PDF Export:</strong> <span class="text-[#4d4d4d] dark:text-[#a1a1a1]">For guaranteed maximum resolution with infinite zoom and no rasterization blur, click <strong>Download PDF</strong>.</span>
+              <strong class="text-[#171717] dark:text-[#ededed]">{t('guide.step2Title')}:</strong> <span class="text-[#4d4d4d] dark:text-[#a1a1a1]">{t('guide.step2Desc')}</span>
             </div>
           </div>
 
           <div class="flex items-start gap-3 rounded-[8px] border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#1a1a1a] p-3 text-xs">
             <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#171717] dark:bg-white text-[10px] font-mono text-white dark:text-black">3</span>
             <div>
-              <strong class="text-[#171717] dark:text-[#ededed]">Verify with a Physical Ruler:</strong> <span class="text-[#4d4d4d] dark:text-[#a1a1a1]">Lay a physical ruler against the printed grid squares (e.g. 10 squares of a 5mm grid must measure precisely 5.0 cm).</span>
+              <strong class="text-[#171717] dark:text-[#ededed]">{t('guide.step3Title')}:</strong> <span class="text-[#4d4d4d] dark:text-[#a1a1a1]">{t('guide.step3Desc')}</span>
             </div>
           </div>
-        </div>
-      </div>
 
-      <!-- Grid Type Reference Guide -->
-      <div>
-        <h3 class="text-xs font-mono uppercase tracking-widest text-[#8f8f8f] dark:text-[#707070] mb-3">Quick Grid Reference</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-          <div class="rounded-[8px] border border-[#ebebeb] dark:border-[#262626] p-2.5 bg-white dark:bg-[#171717]">
-            <strong class="text-[#171717] dark:text-[#ededed]">📏 5mm Metric & 1/4" Quad</strong>
-            <p class="text-[#4d4d4d] dark:text-[#a1a1a1] text-[11px] mt-0.5">Algebra, physics lab reports, engineering diagrams, DIY carpentry.</p>
-          </div>
-          <div class="rounded-[8px] border border-[#ebebeb] dark:border-[#262626] p-2.5 bg-white dark:bg-[#171717]">
-            <strong class="text-[#171717] dark:text-[#ededed]">✦ Dot Grid Matrix</strong>
-            <p class="text-[#4d4d4d] dark:text-[#a1a1a1] text-[11px] mt-0.5">Bullet journaling (BuJo), calligraphy practice, website wireframes.</p>
-          </div>
-          <div class="rounded-[8px] border border-[#ebebeb] dark:border-[#262626] p-2.5 bg-white dark:bg-[#171717]">
-            <strong class="text-[#171717] dark:text-[#ededed]">🧊 Isometric 3D Grid</strong>
-            <p class="text-[#4d4d4d] dark:text-[#a1a1a1] text-[11px] mt-0.5">3D piping schematics, architectural projections, voxel and game art.</p>
-          </div>
-          <div class="rounded-[8px] border border-[#ebebeb] dark:border-[#262626] p-2.5 bg-white dark:bg-[#171717]">
-            <strong class="text-[#171717] dark:text-[#ededed]">⬡ Hexagonal Grid</strong>
-            <p class="text-[#4d4d4d] dark:text-[#a1a1a1] text-[11px] mt-0.5">Dungeons & Dragons battlemaps, wargaming hex crawls, chemistry benzene rings.</p>
-          </div>
-          <div class="rounded-[8px] border border-[#ebebeb] dark:border-[#262626] p-2.5 bg-white dark:bg-[#171717]">
-            <strong class="text-[#171717] dark:text-[#ededed]">📝 Cornell Notes Method</strong>
-            <p class="text-[#4d4d4d] dark:text-[#a1a1a1] text-[11px] mt-0.5">Class lectures, keyword cues, and bottom summary zone for active recall.</p>
-          </div>
-          <div class="rounded-[8px] border border-[#ebebeb] dark:border-[#262626] p-2.5 bg-white dark:bg-[#171717]">
-            <strong class="text-[#171717] dark:text-[#ededed]">🎯 Polar & Semi-Log Paper</strong>
-            <p class="text-[#4d4d4d] dark:text-[#a1a1a1] text-[11px] mt-0.5">Trigonometry radar plots, audio frequency response curves, scientific experiments.</p>
+          <div class="flex items-start gap-3 rounded-[8px] border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#1a1a1a] p-3 text-xs">
+            <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#171717] dark:bg-white text-[10px] font-mono text-white dark:text-black">4</span>
+            <div>
+              <strong class="text-[#171717] dark:text-[#ededed]">{t('guide.step4Title')}:</strong> <span class="text-[#4d4d4d] dark:text-[#a1a1a1]">{t('guide.step4Desc')}</span>
+            </div>
           </div>
         </div>
       </div>
@@ -114,7 +100,7 @@
         type="button" 
         class="rounded-[6px] bg-[#171717] dark:bg-white px-4 py-2 text-xs font-medium text-white dark:text-black hover:bg-black dark:hover:bg-[#ededed] transition-colors cursor-pointer"
       >
-        Got it, ready to print
+        ✓ OK
       </button>
     </div>
 

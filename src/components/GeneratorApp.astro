@@ -4,19 +4,25 @@ import Controls from './Controls.astro';
 import PaperViewer from './PaperViewer.astro';
 import HowToUseModal from './HowToUseModal.astro';
 import type { GridConfig } from '../lib/grid-engine';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import type { Lang } from '../i18n/ui';
 
 interface Props {
   initialConfig?: Partial<GridConfig>;
   activeSlug?: string;
+  lang?: Lang;
 }
 
-const { initialConfig, activeSlug } = Astro.props;
+const { initialConfig, activeSlug, lang } = Astro.props;
+const currentLang = lang || getLangFromUrl(Astro.url);
+const t = useTranslations(currentLang);
 ---
 
 <div 
   id="generator-root" 
   data-initial-config={JSON.stringify(initialConfig || {})} 
   data-active-slug={activeSlug || ''} 
+  data-lang={currentLang}
   class="flex-1 flex flex-col lg:flex-row min-h-0 relative"
 >
   <!-- Mobile Segmented View Switcher (Visible on <1024px) -->
@@ -28,7 +34,7 @@ const { initialConfig, activeSlug } = Astro.props;
         class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 rounded-[6px] transition-all bg-white dark:bg-[#121212] text-[#171717] dark:text-white shadow-xs font-semibold cursor-pointer select-none"
       >
         <span>📄</span>
-        <span>Paper Preview</span>
+        <span>{t('controls.paperPreview')}</span>
       </button>
       <button 
         id="tab-mobile-controls" 
@@ -36,19 +42,19 @@ const { initialConfig, activeSlug } = Astro.props;
         class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 rounded-[6px] transition-all text-[#737373] dark:text-[#a1a1a1] hover:text-[#171717] dark:hover:text-white cursor-pointer select-none"
       >
         <span>⚙️</span>
-        <span>Grid Settings</span>
+        <span>{t('controls.gridSettings')}</span>
       </button>
     </div>
   </div>
 
   <!-- Controls Sidebar -->
-  <Controls />
+  <Controls lang={currentLang} />
 
   <!-- Live Paper Canvas Stage -->
-  <PaperViewer />
+  <PaperViewer lang={currentLang} />
 
   <!-- How to Use / Print Calibration Modal -->
-  <HowToUseModal />
+  <HowToUseModal lang={currentLang} />
 </div>
 
 <!-- Reactive Client-Side Engine -->
@@ -57,21 +63,24 @@ const { initialConfig, activeSlug } = Astro.props;
     DEFAULT_CONFIG, 
     generateGridSvg, 
     getPaperSize, 
-    calculateAlignedBounds,
-    PAPER_SIZES,
-    mmToInches,
-    inchesToMm,
+    calculateAlignedBounds, 
+    PAPER_SIZES, 
+    mmToInches, 
+    inchesToMm, 
     type GridConfig, 
     type PaperSize, 
     type Orientation, 
-    type GridType,
-    type SpacingUnit
+    type GridType, 
+    type SpacingUnit 
   } from '../lib/grid-engine';
   import { exportGridToPdf } from '../lib/pdf-export';
   import { PRESETS } from '../lib/presets';
+  import { PRESET_TRANSLATIONS } from '../i18n/translations';
+  import type { Lang } from '../i18n/ui';
 
   // Read initial configuration from data attributes or URL
   const root = document.getElementById('generator-root');
+  const currentLang = (root?.dataset.lang || 'en') as Lang;
   let initialData: Partial<GridConfig> = {};
 
   if (root && root.dataset.initialConfig) {
@@ -85,7 +94,7 @@ const { initialConfig, activeSlug } = Astro.props;
     }
   }
 
-  // Also check URL pathname (e.g. /grid/isometric-3d-grid)
+  // Also check URL pathname (e.g. /grid/isometric-3d-grid or /es/grid/isometric-3d-grid)
   const path = window.location.pathname;
   const slugMatch = path.match(/\/grid\/([^/?#]+)/);
   const detectedSlug = root?.dataset.activeSlug || (slugMatch ? slugMatch[1] : null);
@@ -101,6 +110,295 @@ const { initialConfig, activeSlug } = Astro.props;
   let state: GridConfig = { ...DEFAULT_CONFIG, ...initialData };
   let currentZoom = 0.8;
   let isFitMode = true;
+
+  // Multi-Language Client Dictionary
+  const I18N_TERMS: Record<Lang, {
+    cols: string;
+    rows: string;
+    majorBlocks: string;
+    cells: string;
+    dots: string;
+    cue: string;
+    notes: string;
+    summary: string;
+    concentricRings: string;
+    rays: string;
+    decades: string;
+    linearCols: string;
+    linearRows: string;
+    pitch: string;
+    portrait: string;
+    landscape: string;
+    gridTypes: Record<string, string>;
+  }> = {
+    en: {
+      cols: 'Cols',
+      rows: 'Rows',
+      majorBlocks: 'Major Blocks',
+      cells: 'Cells',
+      dots: 'Dots',
+      cue: 'Cue',
+      notes: 'Notes',
+      summary: 'Summary',
+      concentricRings: 'Concentric Rings',
+      rays: 'Rays',
+      decades: 'Decade(s)',
+      linearCols: 'Linear Cols',
+      linearRows: 'Linear Rows',
+      pitch: 'Pitch',
+      portrait: 'Portrait',
+      landscape: 'Landscape',
+      gridTypes: {
+        square: 'SQUARE',
+        dot: 'DOT GRID',
+        isometric: 'ISOMETRIC',
+        hex: 'HEXAGON',
+        cornell: 'CORNELL',
+        polar: 'POLAR',
+        log: 'LOGARITHMIC'
+      }
+    },
+    es: {
+      cols: 'Cols',
+      rows: 'Filas',
+      majorBlocks: 'Bloques',
+      cells: 'Celdas',
+      dots: 'Puntos',
+      cue: 'Claves',
+      notes: 'Notas',
+      summary: 'Resumen',
+      concentricRings: 'Anillos Concéntricos',
+      rays: 'Rayos',
+      decades: 'Década(s)',
+      linearCols: 'Cols Lineales',
+      linearRows: 'Filas Lineales',
+      pitch: 'Paso',
+      portrait: 'Vertical',
+      landscape: 'Horizontal',
+      gridTypes: {
+        square: 'CUADRÍCULA',
+        dot: 'PUNTOS',
+        isometric: 'ISOMÉTRICO',
+        hex: 'HEXAGONAL',
+        cornell: 'CORNELL',
+        polar: 'POLAR',
+        log: 'LOGARÍTMICO'
+      }
+    },
+    ja: {
+      cols: '列',
+      rows: '行',
+      majorBlocks: '大ブロック',
+      cells: 'マス',
+      dots: 'ドット',
+      cue: '手がかり',
+      notes: 'ノート',
+      summary: 'まとめ',
+      concentricRings: '同心円',
+      rays: '放射線',
+      decades: 'デケード',
+      linearCols: '線形列',
+      linearRows: '線形行',
+      pitch: 'ピッチ',
+      portrait: '縦向き',
+      landscape: '横向き',
+      gridTypes: {
+        square: '方眼',
+        dot: 'ドット方眼',
+        isometric: 'アイソメトリック',
+        hex: 'ヘックス',
+        cornell: 'コーネル式',
+        polar: '極座標',
+        log: '対数方眼'
+      }
+    },
+    fr: {
+      cols: 'Cols',
+      rows: 'Lignes',
+      majorBlocks: 'Blocs',
+      cells: 'Carreaux',
+      dots: 'Points',
+      cue: 'Mots-clés',
+      notes: 'Notes',
+      summary: 'Résumé',
+      concentricRings: 'Anneaux Concentriques',
+      rays: 'Rayons',
+      decades: 'Décade(s)',
+      linearCols: 'Cols Linéaires',
+      linearRows: 'Lignes Linéaires',
+      pitch: 'Pas',
+      portrait: 'Portrait',
+      landscape: 'Paysage',
+      gridTypes: {
+        square: 'QUADRILLÉ',
+        dot: 'POINTS',
+        isometric: 'ISOMÉTRIQUE',
+        hex: 'HEXAGONAL',
+        cornell: 'CORNELL',
+        polar: 'POLAIRE',
+        log: 'LOGARITHMIQUE'
+      }
+    },
+    de: {
+      cols: 'Spalten',
+      rows: 'Zeilen',
+      majorBlocks: 'Hauptblöcke',
+      cells: 'Kästchen',
+      dots: 'Punkte',
+      cue: 'Hinweise',
+      notes: 'Notizen',
+      summary: 'Zusammenfassung',
+      concentricRings: 'Konzentrische Ringe',
+      rays: 'Strahlen',
+      decades: 'Dekade(n)',
+      linearCols: 'Lineare Spalten',
+      linearRows: 'Lineare Zeilen',
+      pitch: 'Teilung',
+      portrait: 'Hochformat',
+      landscape: 'Querformat',
+      gridTypes: {
+        square: 'KARIERT',
+        dot: 'PUNKTE',
+        isometric: 'ISOMETRISCH',
+        hex: 'SECHSECK',
+        cornell: 'CORNELL',
+        polar: 'POLAR',
+        log: 'LOGARITHMISCH'
+      }
+    },
+    pt: {
+      cols: 'Cols',
+      rows: 'Linhas',
+      majorBlocks: 'Blocos',
+      cells: 'Células',
+      dots: 'Pontos',
+      cue: 'Pistas',
+      notes: 'Notas',
+      summary: 'Resumo',
+      concentricRings: 'Anéis Concêntricos',
+      rays: 'Raios',
+      decades: 'Década(s)',
+      linearCols: 'Cols Lineares',
+      linearRows: 'Linhas Lineares',
+      pitch: 'Passo',
+      portrait: 'Retrato',
+      landscape: 'Paisagem',
+      gridTypes: {
+        square: 'QUADRICULADO',
+        dot: 'PUNTOS',
+        isometric: 'ISOMÉTRICO',
+        hex: 'HEXAGONAL',
+        cornell: 'CORNELL',
+        polar: 'POLAR',
+        log: 'LOGARÍTMICO'
+      }
+    },
+    ko: {
+      cols: '열',
+      rows: '행',
+      majorBlocks: '주요 블록',
+      cells: '칸',
+      dots: '도트',
+      cue: '단서',
+      notes: '노트',
+      summary: '요약',
+      concentricRings: '동심원',
+      rays: '방사선',
+      decades: '디케이드',
+      linearCols: '선형 열',
+      linearRows: '선형 행',
+      pitch: '피치',
+      portrait: '세로',
+      landscape: '가로',
+      gridTypes: {
+        square: '정사각 모눈',
+        dot: '도트 방안',
+        isometric: '등각 투영',
+        hex: '육각형',
+        cornell: '코넬 노트',
+        polar: '극좌표',
+        log: '로그 방안'
+      }
+    },
+    it: {
+      cols: 'Cols',
+      rows: 'Righe',
+      majorBlocks: 'Blocchi',
+      cells: 'Caselle',
+      dots: 'Puntini',
+      cue: 'Spunti',
+      notes: 'Appunti',
+      summary: 'Sommario',
+      concentricRings: 'Anelli Concentrici',
+      rays: 'Raggi',
+      decades: 'Decade(i)',
+      linearCols: 'Colonne Lineari',
+      linearRows: 'Righe Lineari',
+      pitch: 'Passo',
+      portrait: 'Verticale',
+      landscape: 'Orizzontale',
+      gridTypes: {
+        square: 'QUADRETTI',
+        dot: 'PUNTINI',
+        isometric: 'ISOMETRICA',
+        hex: 'ESAGONALE',
+        cornell: 'CORNELL',
+        polar: 'POLARE',
+        log: 'LOGARITMICA'
+      }
+    }
+  };
+
+  const DEFAULT_HERO_LOCALIZED: Record<Lang, { title: string; tagline: string; badge: string; category: string }> = {
+    en: {
+      title: "Print Graph Paper Free · Online PDF Generator",
+      tagline: "Create, customize, and print graph paper free online at exact 1:1 physical scale. Choose from 9+ precision grid styles, fine-tune line weights and colors in real-time, and download crisp printable graph paper PDF templates instantly.",
+      badge: "100% Vector PDF · True 1:1 Physical Dimensions",
+      category: "9+ TYPES"
+    },
+    es: {
+      title: "Imprimir Papel Milimetrado Gratis · Generador de Papel Cuadriculado PDF",
+      tagline: "Crea, personaliza e imprime papel milimetrado y cuadriculado gratis a escala física 1:1 exacta. Elige entre más de 9 estilos de cuadrícula de precisión, ajusta grosores y colores en tiempo real y descarga plantillas PDF al instante.",
+      badge: "PDF 100% Vectorial · Dimensiones Físicas Exactas 1:1",
+      category: "9+ TIPOS"
+    },
+    ja: {
+      title: "方眼紙 印刷 無料 · 方眼紙 PDF 作成・ダウンロード",
+      tagline: "正確な1:1実寸スケールで方眼紙を自由にカスタマイズ＆無料印刷。5mm方眼、ドット方眼、等角投影（アイソメトリック）、六角形（ヘックス）、コーネル式ノートなど9種類以上の高精度テンプレートを瞬時にPDF出力できます。",
+      badge: "100%ベクターPDF · 1:1実寸物理スケール印刷",
+      category: "9種類以上"
+    },
+    fr: {
+      title: "Imprimer Papier Millimétré Gratuit · Générateur de Papier Quadrillé PDF",
+      tagline: "Créez, personnalisez et imprimez du papier millimétré et quadrillé gratuit à l'échelle physique 1:1 exacte. Choisissez parmi plus de 9 styles de grilles de haute précision, ajustez l'épaisseur et les couleurs en direct, et téléchargez vos fichiers PDF instantanément.",
+      badge: "PDF 100% Vectoriel · Dimensions Physiques Réelles 1:1",
+      category: "9+ GRILLES"
+    },
+    de: {
+      title: "Millimeterpapier Drucken Kostenlos · Kariertes Papier PDF Generator",
+      tagline: "Erstelle, passe an und drucke Millimeterpapier und kariertes Papier kostenlos im exakten 1:1 Maßstab. Wähle aus über 9 Präzisionsrastern, stelle Linienstärken und Farben in Echtzeit ein und lade hochauflösende PDF-Vorlagen herunter.",
+      badge: "100% Vektor-PDF · Echter 1:1 Physischer Maßstab",
+      category: "9+ RASTER"
+    },
+    pt: {
+      title: "Imprimir Papel Milimetrado Grátis · Gerador de Papel Quadriculado PDF",
+      tagline: "Crie, personalize e imprima papel milimetrado e quadriculado grátis na escala física 1:1 exata. Escolha entre mais de 9 estilos de grade de alta precisão, ajuste espessuras de linha e cores em tempo real e baixe modelos em PDF instantaneamente.",
+      badge: "PDF 100% Vetorial · Dimensões Físicas Exatas 1:1",
+      category: "9+ GRADES"
+    },
+    ko: {
+      title: "모눈종이 인쇄 무료 · 방안지 모눈종이 PDF 생성기",
+      tagline: "정확한 1:1 실측 축척으로 모눈종이 및 방안지를 무료로 제작하고 인쇄하세요. 5mm 모눈, 도트 방안지, 등각 투영(아이소메트릭), 육각형(헥스), 코넬 노트 등 9가지 이상의 정밀 템플릿을 즉시 PDF로 다운로드할 수 있습니다.",
+      badge: "100% 벡터 PDF · 정확한 1:1 실측 크기 인쇄",
+      category: "9+ 그리드"
+    },
+    it: {
+      title: "Stampa Carta Millimetrata Gratis · Generatore Carta a Quadretti PDF",
+      tagline: "Crea, personalizza e stampa carta millimetrata e a quadretti gratis in scala fisica 1:1 esatta. Scegli tra oltre 9 stili di griglia ad alta precisione, regola lo spessore e i colori in tempo reale e scarica modelli PDF vettoriali all'istante.",
+      badge: "PDF 100% Vettoriale · Dimensioni Fisiche Esatte 1:1",
+      category: "9+ GRIGLIE"
+    }
+  };
 
   // DOM Elements
   const inputPaperSize = document.getElementById('input-paper-size') as HTMLSelectElement;
@@ -204,15 +502,17 @@ const { initialConfig, activeSlug } = Astro.props;
       state.majorLineFrequency
     );
 
+    const dict = I18N_TERMS[currentLang] || I18N_TERMS.en;
+
     if (labelGridCounts) {
       if (state.gridType === 'square') {
         if (state.majorLineFrequency > 1 && stats.majorCols) {
-          labelGridCounts.textContent = `${stats.cols} Cols × ${stats.rows} Rows (${stats.majorCols}×${stats.majorRows} Major Blocks)`;
+          labelGridCounts.textContent = `${stats.cols} ${dict.cols} × ${stats.rows} ${dict.rows} (${stats.majorCols}×${stats.majorRows} ${dict.majorBlocks})`;
         } else {
-          labelGridCounts.textContent = `${stats.cols} Cols × ${stats.rows} Rows (${stats.totalCells.toLocaleString()} Cells)`;
+          labelGridCounts.textContent = `${stats.cols} ${dict.cols} × ${stats.rows} ${dict.rows} (${stats.totalCells.toLocaleString()} ${dict.cells})`;
         }
       } else if (state.gridType === 'dot') {
-        labelGridCounts.textContent = `${stats.cols} Cols × ${stats.rows} Rows (${stats.totalCells.toLocaleString()} Dots)`;
+        labelGridCounts.textContent = `${stats.cols} ${dict.cols} × ${stats.rows} ${dict.rows} (${stats.totalCells.toLocaleString()} ${dict.dots})`;
       } else if (state.gridType === 'cornell') {
         const freq = state.majorLineFrequency > 1 ? state.majorLineFrequency : 5;
         const rawCueCols = Math.max(4, Math.round(state.cornellCueWidthMm / state.spacingMm));
@@ -221,28 +521,29 @@ const { initialConfig, activeSlug } = Astro.props;
         const rawSummaryRows = Math.max(4, Math.round(state.cornellSummaryHeightMm / state.spacingMm));
         const notesRows = Math.max(freq, Math.floor((stats.rows - rawSummaryRows) / freq) * freq);
         const summaryRows = Math.max(4, stats.rows - notesRows);
-        labelGridCounts.textContent = `${stats.cols} Cols × ${stats.rows} Rows (${cueCols} Cue · ${notesCols} Notes · ${summaryRows} Summary)`;
+        labelGridCounts.textContent = `${stats.cols} ${dict.cols} × ${stats.rows} ${dict.rows} (${cueCols} ${dict.cue} · ${notesCols} ${dict.notes} · ${summaryRows} ${dict.summary})`;
       } else if (state.gridType === 'polar') {
         const rings = Math.floor(Math.min(widthMm - 2 * state.marginMm, heightMm - 2 * state.marginMm) / (2 * state.spacingMm));
-        labelGridCounts.textContent = `${rings} Concentric Rings · ${360 / state.polarRaysStepDeg} Rays`;
+        labelGridCounts.textContent = `${rings} ${dict.concentricRings} · ${360 / state.polarRaysStepDeg} ${dict.rays}`;
       } else if (state.gridType === 'log') {
         const mode = state.logMode || (state.isLogLog ? 'log-log' : 'semi-y');
         if (mode === 'semi-y') {
-          labelGridCounts.textContent = `${state.logDecades || 1} Decade(s) (Y-Log) × ${stats.cols} Linear Cols (${state.spacingMm.toFixed(1)}mm Pitch)`;
+          labelGridCounts.textContent = `${state.logDecades || 1} ${dict.decades} (Y-Log) × ${stats.cols} ${dict.linearCols} (${state.spacingMm.toFixed(1)}mm ${dict.pitch})`;
         } else if (mode === 'semi-x') {
-          labelGridCounts.textContent = `${state.logDecades || 1} Decade(s) (X-Log) × ${stats.rows} Linear Rows (${state.spacingMm.toFixed(1)}mm Pitch)`;
+          labelGridCounts.textContent = `${state.logDecades || 1} ${dict.decades} (X-Log) × ${stats.rows} ${dict.linearRows} (${state.spacingMm.toFixed(1)}mm ${dict.pitch})`;
         } else {
-          labelGridCounts.textContent = `${state.logDecades || 1} X-Decades × ${stats.rows} Y-Decades (Log-Log)`;
+          labelGridCounts.textContent = `${state.logDecades || 1} X-${dict.decades} × ${stats.rows} Y-${dict.decades} (Log-Log)`;
         }
       } else {
-        labelGridCounts.textContent = `${stats.cols} Cols × ${stats.rows} Rows`;
+        labelGridCounts.textContent = `${stats.cols} ${dict.cols} × ${stats.rows} ${dict.rows}`;
       }
     }
 
     const paperName = PAPER_SIZES[state.paperSize]?.name || 'Custom';
     const inchLabel = PAPER_SIZES[state.paperSize]?.inchLabel || '';
+    const orientationLabel = state.orientation === 'portrait' ? dict.portrait : dict.landscape;
     if (badgePaperInfo) {
-      badgePaperInfo.textContent = `${paperName} · ${state.orientation === 'portrait' ? 'Portrait' : 'Landscape'} (${inchLabel})`;
+      badgePaperInfo.textContent = `${paperName} · ${orientationLabel} (${inchLabel})`;
     }
     if (labelDimensions) {
       labelDimensions.textContent = `${widthMm.toFixed(1)} × ${heightMm.toFixed(1)} mm`;
@@ -252,8 +553,9 @@ const { initialConfig, activeSlug } = Astro.props;
       ? `${mmToInches(state.spacingMm).toFixed(3)}" (${state.spacingMm.toFixed(1)}mm)` 
       : `${state.spacingMm.toFixed(1)} mm`;
 
+    const gridTypeDisplay = dict.gridTypes[state.gridType] || state.gridType.toUpperCase();
     if (badgeGridInfo) {
-      badgeGridInfo.textContent = `${spacingDisplay} ${state.gridType.toUpperCase()} · ${stats.cols}×${stats.rows}`;
+      badgeGridInfo.textContent = `${spacingDisplay} ${gridTypeDisplay} · ${stats.cols}×${stats.rows}`;
     }
 
     // 4. Update Zoom layout
@@ -553,15 +855,15 @@ const { initialConfig, activeSlug } = Astro.props;
 
   btnHexPointy?.addEventListener('click', () => {
     state.hexOrientation = 'pointy';
-    btnHexPointy.className = 'hex-btn rounded-[4px] bg-[#171717] text-white px-2 py-0.5 text-[10px] cursor-pointer';
-    btnHexFlat.className = 'hex-btn rounded-[4px] bg-[#f2f2f2] text-[#4d4d4d] px-2 py-0.5 text-[10px] cursor-pointer';
+    btnHexPointy.className = 'hex-btn rounded-[4px] bg-[#171717] dark:bg-white text-white dark:text-black px-2 py-0.5 text-[10px] cursor-pointer';
+    btnHexFlat.className = 'hex-btn rounded-[4px] bg-[#f2f2f2] dark:bg-[#1a1a1a] text-[#4d4d4d] dark:text-[#a1a1a1] px-2 py-0.5 text-[10px] cursor-pointer';
     render();
   });
 
   btnHexFlat?.addEventListener('click', () => {
     state.hexOrientation = 'flat';
-    btnHexFlat.className = 'hex-btn rounded-[4px] bg-[#171717] text-white px-2 py-0.5 text-[10px] cursor-pointer';
-    btnHexPointy.className = 'hex-btn rounded-[4px] bg-[#f2f2f2] text-[#4d4d4d] px-2 py-0.5 text-[10px] cursor-pointer';
+    btnHexFlat.className = 'hex-btn rounded-[4px] bg-[#171717] dark:bg-white text-white dark:text-black px-2 py-0.5 text-[10px] cursor-pointer';
+    btnHexPointy.className = 'hex-btn rounded-[4px] bg-[#f2f2f2] dark:bg-[#1a1a1a] text-[#4d4d4d] dark:text-[#a1a1a1] px-2 py-0.5 text-[10px] cursor-pointer';
     render();
   });
 
@@ -692,7 +994,8 @@ const { initialConfig, activeSlug } = Astro.props;
     state = { ...DEFAULT_CONFIG, ...targetConfig };
 
     if (updateHistory) {
-      const newUrl = slug ? `/grid/${slug}` : '/';
+      const prefix = currentLang === 'en' ? '' : `/${currentLang}`;
+      const newUrl = slug ? `${prefix}/grid/${slug}` : (prefix || '/');
       if (window.location.pathname !== newUrl) {
         window.history.pushState({ slug }, '', newUrl);
       }
@@ -710,19 +1013,27 @@ const { initialConfig, activeSlug } = Astro.props;
     const articleFeatures = document.getElementById('article-preset-features');
     const articleUseCases = document.getElementById('article-preset-usecases');
 
-    if (selectedPreset) {
-      document.title = `Print ${selectedPreset.name} Free · Printable Graph Paper PDF Template`;
+    const locDict = slug ? PRESET_TRANSLATIONS[slug]?.[currentLang] : null;
 
-      if (heroTitle) heroTitle.textContent = `Printable ${selectedPreset.name}`;
-      if (heroTagline) heroTagline.textContent = selectedPreset.tagline;
+    if (selectedPreset) {
+      const presetName = locDict?.name || selectedPreset.name;
+      const presetTagline = locDict?.tagline || selectedPreset.tagline;
+      const presetDesc = locDict?.description || selectedPreset.description;
+      const presetFeatures = locDict?.features || selectedPreset.features;
+      const presetUseCases = locDict?.useCases || selectedPreset.useCases;
+
+      document.title = `${presetName} · Graph Paper Printer`;
+
+      if (heroTitle) heroTitle.textContent = presetName;
+      if (heroTagline) heroTagline.textContent = presetTagline;
       if (heroBadgeIcon) heroBadgeIcon.textContent = selectedPreset.icon;
-      if (heroBadgeName) heroBadgeName.textContent = selectedPreset.name;
+      if (heroBadgeName) heroBadgeName.textContent = presetName;
       if (heroCategory) heroCategory.textContent = (selectedPreset.category || 'GRID').toUpperCase();
 
-      if (articleTitle) articleTitle.textContent = `About ${selectedPreset.name}`;
-      if (articleDesc) articleDesc.textContent = selectedPreset.description;
+      if (articleTitle) articleTitle.textContent = currentLang === 'ja' || currentLang === 'ko' ? `${presetName} について` : `About ${presetName}`;
+      if (articleDesc) articleDesc.textContent = presetDesc;
       if (articleFeatures) {
-        articleFeatures.innerHTML = selectedPreset.features.map(feat => `
+        articleFeatures.innerHTML = presetFeatures.map((feat: string) => `
           <li class="flex items-center gap-2">
             <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#15803d]/10 text-[#15803d] text-[10px] font-bold">✓</span>
             <span>${feat}</span>
@@ -730,7 +1041,7 @@ const { initialConfig, activeSlug } = Astro.props;
         `).join('');
       }
       if (articleUseCases) {
-        articleUseCases.innerHTML = selectedPreset.useCases.map(useCase => `
+        articleUseCases.innerHTML = presetUseCases.map((useCase: string) => `
           <li class="flex items-center gap-2 rounded-[6px] border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#171717] p-2">
             <span class="text-xs">📌</span>
             <span>${useCase}</span>
@@ -738,12 +1049,13 @@ const { initialConfig, activeSlug } = Astro.props;
         `).join('');
       }
     } else {
-      document.title = "Print Graph Paper Free · Printable Graph Paper PDF & Generator Online";
-      if (heroTitle) heroTitle.textContent = "Print Graph Paper Free · Online PDF Generator";
-      if (heroTagline) heroTagline.textContent = "Create, customize, and print graph paper free online at exact 1:1 physical scale. Choose from 7 grid types, configure dual line weights and colors in real-time, and download crisp printable graph paper PDF templates instantly.";
+      const def = DEFAULT_HERO_LOCALIZED[currentLang] || DEFAULT_HERO_LOCALIZED.en;
+      document.title = def.title;
+      if (heroTitle) heroTitle.textContent = def.title;
+      if (heroTagline) heroTagline.textContent = def.tagline;
       if (heroBadgeIcon) heroBadgeIcon.textContent = "📏";
-      if (heroBadgeName) heroBadgeName.textContent = "100% Vector PDF · True 1:1 Physical Dimensions";
-      if (heroCategory) heroCategory.textContent = "7 TYPES";
+      if (heroBadgeName) heroBadgeName.textContent = def.badge;
+      if (heroCategory) heroCategory.textContent = def.category;
     }
 
     // Update Preset Bar Pill highlights
@@ -787,7 +1099,7 @@ const { initialConfig, activeSlug } = Astro.props;
   });
 
   // Footer & article internal preset links instant click
-  document.querySelectorAll('a[href^="/grid/"]').forEach(link => {
+  document.querySelectorAll('a[href*="/grid/"]').forEach(link => {
     link.addEventListener('click', (e) => {
       const href = (e.currentTarget as HTMLElement).getAttribute('href') || '';
       const match = href.match(/\/grid\/([^/?#]+)/);
@@ -950,15 +1262,6 @@ const { initialConfig, activeSlug } = Astro.props;
       e.preventDefault();
       doPrint();
     }
-  });
-
-  // Dark Mode Toggle Trigger
-  const btnToggleTheme = document.getElementById('btn-toggle-theme');
-  btnToggleTheme?.addEventListener('click', () => {
-    const isDark = document.documentElement.classList.toggle('dark');
-    try {
-      localStorage.setItem('theme', isDark ? 'dark' : 'light');
-    } catch (e) {}
   });
 
   function openGuide() {

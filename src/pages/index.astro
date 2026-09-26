@@ -1,42 +1,46 @@
 ---
-// index.astro - Master Interactive Graph Paper Generator Page
+// index.astro - Master Interactive Graph Paper Generator Page (Default English)
 import Layout from '../layouts/Layout.astro';
 import PresetBar from '../components/PresetBar.astro';
 import GeneratorApp from '../components/GeneratorApp.astro';
 import QuickStartSteps from '../components/QuickStartSteps.astro';
 import SeoContent from '../components/SeoContent.astro';
+import { useTranslations } from '../i18n/utils';
+
+const lang = 'en';
+const t = useTranslations(lang);
 ---
 
-<Layout>
+<Layout lang={lang}>
   <!-- Hero Banner with Geist Subtle Mesh Accent -->
   <div class="no-print border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#0a0a0a] hero-mesh-bg py-8 px-4 sm:px-6">
     <div class="mx-auto max-w-7xl flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
         <div class="inline-flex items-center gap-2 rounded-full border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#171717] px-3 py-1 text-xs font-mono text-[#4d4d4d] dark:text-[#a1a1a1] shadow-xs mb-3">
           <span id="hero-badge-icon" class="flex h-2 w-2 rounded-full bg-[#0070f3]"></span>
-          <span id="hero-badge-name">100% Vector PDF · True 1:1 Physical Dimensions</span>
+          <span id="hero-badge-name">{t('hero.badge')}</span>
         </div>
         <h1 id="hero-title" class="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">
-          Print Graph Paper Online — Free Printable PDF Generator
+          {t('hero.title')}
         </h1>
         <p id="hero-tagline" class="text-xs sm:text-sm text-[#4d4d4d] dark:text-[#a1a1a1] mt-1.5 max-w-2xl leading-relaxed">
-          Create, customize, and print graph paper free online at exact 1:1 physical scale. Choose from 9+ precision grid styles, fine-tune line weights and colors in real-time, and download crisp printable graph paper PDF templates instantly.
+          {t('hero.tagline')}
         </p>
       </div>
 
       <!-- Quick Stats / Badges -->
       <div class="flex flex-wrap items-center gap-2 text-xs font-mono text-[#4d4d4d] dark:text-[#a1a1a1]">
         <div class="rounded-[8px] border border-[#ebebeb] dark:border-[#262626] bg-white/80 dark:bg-[#171717]/80 backdrop-blur-xs px-3 py-2">
-          <span id="hero-category-badge" class="block text-[#171717] dark:text-[#ededed] font-semibold text-sm">9+ Grids</span>
-          <span class="text-[10px] text-[#8f8f8f] dark:text-[#737373]">Metric, Quad, Hex, Dot...</span>
+          <span id="hero-category-badge" class="block text-[#171717] dark:text-[#ededed] font-semibold text-sm">{t('hero.statGrids')}</span>
+          <span class="text-[10px] text-[#8f8f8f] dark:text-[#737373]">{t('hero.statGridsDesc')}</span>
         </div>
         <div class="rounded-[8px] border border-[#ebebeb] dark:border-[#262626] bg-white/80 dark:bg-[#171717]/80 backdrop-blur-xs px-3 py-2">
-          <span class="block text-[#171717] dark:text-[#ededed] font-semibold text-sm">6 Sizes</span>
-          <span class="text-[10px] text-[#8f8f8f] dark:text-[#737373]">Letter, A4, Legal, 11x17</span>
+          <span class="block text-[#171717] dark:text-[#ededed] font-semibold text-sm">{t('hero.statSizes')}</span>
+          <span class="text-[10px] text-[#8f8f8f] dark:text-[#737373]">{t('hero.statSizesDesc')}</span>
         </div>
         <div class="rounded-[8px] border border-[#ebebeb] dark:border-[#262626] bg-white/80 dark:bg-[#171717]/80 backdrop-blur-xs px-3 py-2">
-          <span class="block text-[#171717] dark:text-[#ededed] font-semibold text-sm">1:1 Scale</span>
-          <span class="text-[10px] text-[#8f8f8f] dark:text-[#737373]">Calibrated Vector Output</span>
+          <span class="block text-[#171717] dark:text-[#ededed] font-semibold text-sm">{t('hero.statScale')}</span>
+          <span class="text-[10px] text-[#8f8f8f] dark:text-[#737373]">{t('hero.statScaleDesc')}</span>
         </div>
       </div>
     </div>
@@ -44,21 +48,21 @@ import SeoContent from '../components/SeoContent.astro';
 
   <!-- 1-Click Quick Presets Bar -->
   <div class="no-print">
-    <PresetBar />
+    <PresetBar lang={lang} />
   </div>
 
   <!-- Interactive Generator App (Sidebar Controls + Real-Time SVG Viewport) -->
   <div class="w-full flex-1 flex flex-col">
-    <GeneratorApp />
+    <GeneratorApp lang={lang} />
   </div>
 
   <!-- 3-Step Visual Quick-Start Guide -->
   <div class="no-print">
-    <QuickStartSteps />
+    <QuickStartSteps lang={lang} />
   </div>
 
   <!-- In-Depth SEO Documentation & Guides -->
   <div class="no-print">
-    <SeoContent />
+    <SeoContent lang={lang} />
   </div>
 </Layout>

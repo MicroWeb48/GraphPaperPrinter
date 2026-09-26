@@ -1,0 +1,228 @@
+---
+// src/pages/[lang]/grid/[slug].astro - Dedicated Localized SEO Pages for Each Graph Paper Format
+import Layout from '../../../layouts/Layout.astro';
+import PresetBar from '../../../components/PresetBar.astro';
+import GeneratorApp from '../../../components/GeneratorApp.astro';
+import QuickStartSteps from '../../../components/QuickStartSteps.astro';
+import SeoContent from '../../../components/SeoContent.astro';
+import { PRESETS, type PresetItem } from '../../../lib/presets';
+import { locales, type Lang } from '../../../i18n/ui';
+import { getLocalizedPreset, useTranslations } from '../../../i18n/utils';
+
+export function getStaticPaths() {
+  const nonDefaultLangs = locales.filter(l => l !== 'en');
+  const paths = [];
+
+  for (const lang of nonDefaultLangs) {
+    for (const preset of PRESETS) {
+      paths.push({
+        params: { lang, slug: preset.slug },
+        props: { preset }
+      });
+    }
+  }
+
+  return paths;
+}
+
+interface Props {
+  preset: PresetItem;
+}
+
+const { lang } = Astro.params as { lang: Lang; slug: string };
+const { preset } = Astro.props;
+const t = useTranslations(lang);
+const locPreset = getLocalizedPreset(preset.slug, lang) || preset;
+
+// Generate rich localized titles
+const titlePrefixMap: Record<Lang, string> = {
+  en: `Print ${locPreset.name} Free · Printable Graph Paper PDF Template`,
+  es: `Imprimir ${locPreset.name} Gratis · Plantilla PDF Papel Milimetrado`,
+  ja: `${locPreset.name} 印刷 無料 · 方眼紙 PDF テンプレート（1:1実寸）`,
+  fr: `Imprimer ${locPreset.name} Gratuit · Modèle PDF Papier Quadrillé`,
+  de: `${locPreset.name} Drucken Kostenlos · Millimeterpapier PDF Vorlage`,
+  pt: `Imprimir ${locPreset.name} Grátis · Modelo PDF Papel Milimetrado`,
+  ko: `${locPreset.name} 인쇄 무료 · 방안지 모눈종이 PDF 양식 (1:1 실측)`,
+  it: `Stampa ${locPreset.name} Gratis · Modello PDF Carta Millimetrata`
+};
+
+const formatSectionLabels: Record<Lang, { spec: string; about: string; features: string; recommended: string; tip: string }> = {
+  en: {
+    spec: 'Format Specification',
+    about: 'About',
+    features: 'Key Features of this Template:',
+    recommended: 'Recommended For',
+    tip: '💡 Tip: You can further tweak line thickness, margins, and paper sizes in the left sidebar.'
+  },
+  es: {
+    spec: 'Especificación del Formato',
+    about: 'Acerca de',
+    features: 'Características Principales:',
+    recommended: 'Recomendado Para',
+    tip: '💡 Consejo: Puedes ajustar el grosor de línea, márgenes y tamaño en la barra lateral.'
+  },
+  ja: {
+    spec: 'フォーマット仕様',
+    about: 'について',
+    features: 'このテンプレートの主な特徴:',
+    recommended: 'おすすめの用途',
+    tip: '💡 ヒント: 左サイドバーで線の太さ、余白、用紙サイズを自由に微調整できます。'
+  },
+  fr: {
+    spec: 'Spécifications du Format',
+    about: 'À propos de',
+    features: 'Caractéristiques Clés :',
+    recommended: 'Recommandé Pour',
+    tip: '💡 Astuce : Vous pouvez ajuster l\'épaisseur des traits, les marges et le format dans la barre latérale.'
+  },
+  de: {
+    spec: 'Formatspezifikation',
+    about: 'Über',
+    features: 'Hauptmerkmale dieser Vorlage:',
+    recommended: 'Empfohlen Für',
+    tip: '💡 Tipp: Linienstärke, Ränder und Papierformat können in der Seitenleiste angepasst werden.'
+  },
+  pt: {
+    spec: 'Especificação do Formato',
+    about: 'Sobre',
+    features: 'Principais Recursos:',
+    recommended: 'Recomendado Para',
+    tip: '💡 Dica: Você pode ajustar espessura de linha, margens e tamanho do papel na barra lateral.'
+  },
+  ko: {
+    spec: '규격 및 사양',
+    about: '소개',
+    features: '이 템플릿의 주요 특징:',
+    recommended: '추천 사용 분야',
+    tip: '💡 팁: 왼쪽 사이드바에서 선 굵기, 여백, 용지 크기를 자유롭게 조정할 수 있습니다.'
+  },
+  it: {
+    spec: 'Specifiche del Formato',
+    about: 'Informazioni su',
+    features: 'Caratteristiche Principali:',
+    recommended: 'Consigliato Per',
+    tip: '💡 Suggerimento: Puoi regolare spessore, margini e formato carta nella barra laterale.'
+  }
+};
+
+const labels = formatSectionLabels[lang] || formatSectionLabels.en;
+const pageTitle = titlePrefixMap[lang] || `Print ${locPreset.name} Free · Printable Graph Paper PDF Template`;
+const pageDesc = locPreset.tagline + " " + locPreset.description.slice(0, 140);
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": `${locPreset.name} Generator`,
+  "url": `https://graph-paper-printer.com/${lang}/grid/${preset.slug}`,
+  "inLanguage": lang,
+  "description": pageDesc,
+  "applicationCategory": "DesignApplication, UtilitiesApplication",
+  "operatingSystem": "All",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+};
+---
+
+<Layout title={pageTitle} description={pageDesc} activeSlug={preset.slug} schemaData={schema} lang={lang}>
+  
+  <!-- Dedicated Format Hero Header -->
+  <div class="no-print border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#0a0a0a] hero-mesh-bg py-8 px-4 sm:px-6">
+    <div class="mx-auto max-w-7xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 rounded-full border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#171717] px-3 py-1 text-xs font-mono text-[#4d4d4d] dark:text-[#a1a1a1] shadow-xs mb-3">
+          <span id="hero-badge-icon" class="text-sm">{preset.icon}</span>
+          <span id="hero-badge-name" class="font-semibold text-[#171717] dark:text-[#ededed]">{locPreset.name}</span>
+          <span class="text-[#8f8f8f] dark:text-[#737373]">·</span>
+          <span>{t('hero.statScale')}</span>
+        </div>
+        <h1 id="hero-title" class="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">
+          {locPreset.name}
+        </h1>
+        <p id="hero-tagline" class="text-xs sm:text-sm text-[#4d4d4d] dark:text-[#a1a1a1] mt-1.5 max-w-2xl leading-relaxed">
+          {locPreset.tagline}
+        </p>
+      </div>
+
+      <!-- Quick Feature List Badges -->
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono text-[#4d4d4d] dark:text-[#a1a1a1]">
+        <div class="rounded-[8px] border border-[#ebebeb] dark:border-[#262626] bg-white/80 dark:bg-[#171717]/80 backdrop-blur-xs px-3 py-2">
+          <span id="hero-category-badge" class="block text-[#171717] dark:text-[#ededed] font-semibold text-sm">{preset.category.toUpperCase()}</span>
+          <span class="text-[10px] text-[#8f8f8f] dark:text-[#737373]">Optimized Preset</span>
+        </div>
+        <div class="rounded-[8px] border border-[#ebebeb] dark:border-[#262626] bg-white/80 dark:bg-[#171717]/80 backdrop-blur-xs px-3 py-2">
+          <span class="block text-[#171717] dark:text-[#ededed] font-semibold text-sm">{t('nav.standardPdf')}</span>
+          <span class="text-[10px] text-[#8f8f8f] dark:text-[#737373]">1200+ DPI</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1-Click Quick Presets Bar with Active Indicator -->
+  <div class="no-print">
+    <PresetBar activeSlug={preset.slug} lang={lang} />
+  </div>
+
+  <!-- Interactive Generator App -->
+  <div class="w-full flex-1 flex flex-col">
+    <GeneratorApp initialConfig={preset.config} activeSlug={preset.slug} lang={lang} />
+  </div>
+
+  <!-- Specific Format Deep-Dive Article Section -->
+  <div id="preset-article-container" class="no-print w-full border-t border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#0a0a0a] py-10 px-4 sm:px-6">
+    <div class="mx-auto max-w-7xl">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Left: Overview & Key Features -->
+        <div class="lg:col-span-2 space-y-4">
+          <span class="text-[11px] font-mono uppercase tracking-widest text-[#8f8f8f] dark:text-[#737373]">{labels.spec}</span>
+          <h2 id="article-preset-title" class="text-xl font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">{lang === 'ja' || lang === 'ko' ? `${locPreset.name} ${labels.about}` : `${labels.about} ${locPreset.name}`}</h2>
+          <p id="article-preset-desc" class="text-xs sm:text-sm text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
+            {locPreset.description}
+          </p>
+
+          <h3 class="text-sm font-semibold text-[#171717] dark:text-[#ededed] pt-2">{labels.features}</h3>
+          <ul id="article-preset-features" class="space-y-2 text-xs text-[#4d4d4d] dark:text-[#a1a1a1]">
+            {locPreset.features.map(feat => (
+              <li class="flex items-center gap-2">
+                <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#15803d]/10 text-[#15803d] text-[10px] font-bold">✓</span>
+                <span>{feat}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <!-- Right: Recommended Use Cases -->
+        <div class="rounded-[12px] border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212] p-5 shadow-xs">
+          <h3 class="text-xs font-mono uppercase tracking-widest text-[#8f8f8f] dark:text-[#737373] mb-3">{labels.recommended}</h3>
+          <ul id="article-preset-usecases" class="space-y-2 text-xs text-[#171717] dark:text-[#ededed]">
+            {locPreset.useCases.map(useCase => (
+              <li class="flex items-center gap-2 rounded-[6px] border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#171717] p-2">
+                <span class="text-xs">📌</span>
+                <span>{useCase}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div class="mt-4 pt-4 border-t border-[#ebebeb] dark:border-[#262626] text-[11px] text-[#8f8f8f] dark:text-[#737373]">
+            {labels.tip}
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- 3-Step Quick Start -->
+  <div class="no-print">
+    <QuickStartSteps lang={lang} />
+  </div>
+
+  <!-- General SEO Knowledge Content -->
+  <div class="no-print">
+    <SeoContent lang={lang} />
+  </div>
+
+</Layout>

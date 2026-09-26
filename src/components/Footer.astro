@@ -1,6 +1,18 @@
 ---
 // Footer.astro - Vercel Geist Site Footer
 import { PRESETS } from '../lib/presets';
+import { type Lang } from '../i18n/ui';
+import { getLangFromUrl, useTranslations, useTranslatedPath, getLocalizedPreset } from '../i18n/utils';
+import LanguagePicker from './LanguagePicker.astro';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang } = Astro.props;
+const currentLang = lang || getLangFromUrl(Astro.url);
+const t = useTranslations(currentLang);
+const translatePath = useTranslatedPath(currentLang);
 ---
 
 <footer class="w-full border-t border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#0a0a0a] py-12 px-4 sm:px-6">
@@ -15,78 +27,79 @@ import { PRESETS } from '../lib/presets';
               <path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18" />
             </svg>
           </div>
-          <a href="/" class="text-sm font-semibold tracking-tight text-[#171717] dark:text-[#ededed] hover:opacity-80 transition-opacity">
+          <a href={translatePath('/')} class="text-sm font-semibold tracking-tight text-[#171717] dark:text-[#ededed] hover:opacity-80 transition-opacity">
             graph-paper-printer.com
           </a>
         </div>
         <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed max-w-sm">
-          The open, high-precision vector graph paper generator for students, teachers, engineers, architects, and RPG gamers. 100% client-side rendering with mathematically exact 1:1 physical printing.
+          {t('footer.about')}
         </p>
         <div class="text-[11px] font-mono text-[#8f8f8f] dark:text-[#737373]">
-          True 1:1 Scale · 100% Vector PDF · Instant Browser Print · No Account Required
+          {t('footer.features')}
         </div>
       </div>
 
       <!-- Quick Templates -->
       <div>
-        <h4 class="text-xs font-mono uppercase tracking-widest text-[#8f8f8f] dark:text-[#737373] mb-3">Popular Grids</h4>
+        <h4 class="text-xs font-mono uppercase tracking-widest text-[#8f8f8f] dark:text-[#737373] mb-3">{t('footer.popular')}</h4>
         <ul class="space-y-2 text-xs text-[#4d4d4d] dark:text-[#a1a1a1]">
-          {PRESETS.slice(0, 5).map(preset => (
-            <li>
-              <a href={`/grid/${preset.slug}`} class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors">
-                {preset.name}
-              </a>
-            </li>
-          ))}
+          {PRESETS.slice(0, 5).map(preset => {
+            const loc = getLocalizedPreset(preset.slug, currentLang);
+            return (
+              <li>
+                <a href={translatePath(`/grid/${preset.slug}`)} class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors">
+                  {loc?.name || preset.name}
+                </a>
+              </li>
+            );
+          })}
         </ul>
       </div>
 
       <!-- Advanced Grids -->
       <div>
-        <h4 class="text-xs font-mono uppercase tracking-widest text-[#8f8f8f] dark:text-[#737373] mb-3">Specialty Patterns</h4>
+        <h4 class="text-xs font-mono uppercase tracking-widest text-[#8f8f8f] dark:text-[#737373] mb-3">{t('footer.specialty')}</h4>
         <ul class="space-y-2 text-xs text-[#4d4d4d] dark:text-[#a1a1a1]">
-          {PRESETS.slice(5).map(preset => (
-            <li>
-              <a href={`/grid/${preset.slug}`} class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors">
-                {preset.name}
-              </a>
-            </li>
-          ))}
-          <li>
-            <a href="/grid/dot-grid-bullet-journal" class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors">
-              Dot Grid Matrix (5mm)
-            </a>
-          </li>
+          {PRESETS.slice(5).map(preset => {
+            const loc = getLocalizedPreset(preset.slug, currentLang);
+            return (
+              <li>
+                <a href={translatePath(`/grid/${preset.slug}`)} class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors">
+                  {loc?.name || preset.name}
+                </a>
+              </li>
+            );
+          })}
         </ul>
       </div>
 
       <!-- Legal & Company -->
       <div>
-        <h4 class="text-xs font-mono uppercase tracking-widest text-[#8f8f8f] dark:text-[#737373] mb-3">About & Legal</h4>
+        <h4 class="text-xs font-mono uppercase tracking-widest text-[#8f8f8f] dark:text-[#737373] mb-3">{t('footer.legal')}</h4>
         <ul class="space-y-2 text-xs text-[#4d4d4d] dark:text-[#a1a1a1]">
           <li>
-            <a href="/about-us" class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors flex items-center gap-1.5">
-              <span>About Us</span>
+            <a href={translatePath('/about-us')} class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors flex items-center gap-1.5">
+              <span>{t('footer.aboutUs')}</span>
             </a>
           </li>
           <li>
-            <a href="/privacy-policy" class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors flex items-center gap-1.5">
-              <span>Privacy Policy</span>
+            <a href={translatePath('/privacy-policy')} class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors flex items-center gap-1.5">
+              <span>{t('footer.privacy')}</span>
             </a>
           </li>
           <li>
-            <a href="/terms-and-conditions" class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors flex items-center gap-1.5">
-              <span>Terms & Conditions</span>
+            <a href={translatePath('/terms-and-conditions')} class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors flex items-center gap-1.5">
+              <span>{t('footer.terms')}</span>
             </a>
           </li>
           <li>
-            <a href="/contact-us" class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors flex items-center gap-1.5">
-              <span>Contact Us</span>
+            <a href={translatePath('/contact-us')} class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors flex items-center gap-1.5">
+              <span>{t('footer.contactUs')}</span>
             </a>
           </li>
           <li>
-            <a href="/#faq-section" class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors flex items-center gap-1.5">
-              <span>FAQs & Guide</span>
+            <a href={translatePath('/#faq-section')} class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors flex items-center gap-1.5">
+              <span>{t('footer.faqs')}</span>
             </a>
           </li>
         </ul>
@@ -94,17 +107,22 @@ import { PRESETS } from '../lib/presets';
 
     </div>
 
+    <!-- Multi-Language Full Selector in Footer -->
+    <div class="py-6 border-b border-[#ebebeb] dark:border-[#262626]">
+      <LanguagePicker currentLang={currentLang} variant="footer" />
+    </div>
+
     <!-- Bottom copyright and links -->
     <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#8f8f8f] dark:text-[#737373]">
       <div>
-        &copy; {new Date().getFullYear()} <a href="https://graph-paper-printer.com" class="hover:underline text-[#171717] dark:text-[#ededed]">graph-paper-printer.com</a>. Free for academic, personal, and commercial printing.
+        &copy; {new Date().getFullYear()} <a href={translatePath('/')} class="hover:underline text-[#171717] dark:text-[#ededed]">graph-paper-printer.com</a>. {t('footer.copyright')}
       </div>
       <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
-        <a href="/" class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors">Generator</a>
-        <a href="/about-us" class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors">About Us</a>
-        <a href="/contact-us" class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors">Contact Us</a>
-        <a href="/privacy-policy" class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors">Privacy Policy</a>
-        <a href="/terms-and-conditions" class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors">Terms & Conditions</a>
+        <a href={translatePath('/')} class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors">{t('footer.generator')}</a>
+        <a href={translatePath('/about-us')} class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors">{t('footer.aboutUs')}</a>
+        <a href={translatePath('/contact-us')} class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors">{t('footer.contactUs')}</a>
+        <a href={translatePath('/privacy-policy')} class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors">{t('footer.privacy')}</a>
+        <a href={translatePath('/terms-and-conditions')} class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors">{t('footer.terms')}</a>
       </div>
     </div>
   </div>

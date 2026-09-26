@@ -1,16 +1,26 @@
 ---
 // QuickStartSteps.astro - 3-Step Visual Workflow Guide
+import { type Lang } from '../i18n/ui';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang } = Astro.props;
+const currentLang = lang || getLangFromUrl(Astro.url);
+const t = useTranslations(currentLang);
 ---
 
 <div class="w-full border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#0a0a0a] py-6 px-4 sm:px-6">
   <div class="mx-auto max-w-7xl">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
       <div>
-        <span class="text-[11px] font-mono uppercase tracking-widest text-[#8f8f8f] dark:text-[#737373]">How It Works</span>
-        <h2 class="text-base font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">Generate & Print in 3 Simple Steps</h2>
+        <span class="text-[11px] font-mono uppercase tracking-widest text-[#8f8f8f] dark:text-[#737373]">{t('steps.badge')}</span>
+        <h2 class="text-base font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">{t('steps.title')}</h2>
       </div>
       <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] max-w-md">
-        Designed for students, engineers, RPG gamers, and designers. Generate true 1:1 millimeter/inch physical scale vector sheets.
+        {t('steps.subtitle')}
       </p>
     </div>
 
@@ -21,9 +31,9 @@
           01
         </span>
         <div class="flex flex-col">
-          <h3 class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">Select Paper & Pattern</h3>
+          <h3 class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">{t('steps.step1Title')}</h3>
           <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] mt-1 leading-relaxed">
-            Choose standard paper (Letter, A4, Legal, Tabloid) and pick from 7 grid types including Cartesian square, dot grid, isometric 3D, or gaming hexes.
+            {t('steps.step1Desc')}
           </p>
         </div>
       </div>
@@ -34,9 +44,9 @@
           02
         </span>
         <div class="flex flex-col">
-          <h3 class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">Fine-Tune Grid Dimensions</h3>
+          <h3 class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">{t('steps.step2Title')}</h3>
           <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] mt-1 leading-relaxed">
-            Customize exact grid spacing in millimeters or inches, adjust line weight, pick engineering colors (green, cyan, graphite), and set major subdivision accents.
+            {t('steps.step2Desc')}
           </p>
         </div>
       </div>
@@ -47,9 +57,9 @@
           03
         </span>
         <div class="flex flex-col">
-          <h3 class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">Export 1:1 Scale PDF or Print</h3>
+          <h3 class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">{t('steps.step3Title')}</h3>
           <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] mt-1 leading-relaxed">
-            Download crisp vector PDF files that never blur when printed, or print directly using native browser print. Built-in calibration ruler guarantees accuracy.
+            {t('steps.step3Desc')}
           </p>
         </div>
       </div>

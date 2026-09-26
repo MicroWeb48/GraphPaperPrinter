@@ -1,20 +1,26 @@
 ---
 import { PRESETS } from '../lib/presets';
+import { type Lang } from '../i18n/ui';
+import { getLangFromUrl, useTranslations, getLocalizedPreset } from '../i18n/utils';
 
 interface Props {
   activeSlug?: string;
+  lang?: Lang;
 }
 
-const { activeSlug } = Astro.props;
+const { activeSlug, lang } = Astro.props;
+const currentLang = lang || getLangFromUrl(Astro.url);
+const t = useTranslations(currentLang);
 ---
 
 <div class="w-full border-b border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#121212] py-2 px-3 sm:px-6 transition-colors">
   <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 overflow-x-auto scrollbar-none scroll-smooth">
     <div class="flex items-center gap-1.5 shrink-0 py-0.5">
-      <span class="text-[11px] font-mono uppercase tracking-wider text-[#8f8f8f] dark:text-[#707070] mr-1 hidden sm:inline">Presets:</span>
+      <span class="text-[11px] font-mono uppercase tracking-wider text-[#8f8f8f] dark:text-[#707070] mr-1 hidden sm:inline">{t('presets.title')}</span>
       
       {PRESETS.map((preset) => {
         const isActive = activeSlug === preset.slug;
+        const loc = getLocalizedPreset(preset.slug, currentLang);
         return (
           <button
             type="button"
@@ -25,10 +31,10 @@ const { activeSlug } = Astro.props;
                 ? "bg-[#171717] dark:bg-white text-white dark:text-black shadow-xs font-semibold" 
                 : "bg-[#f2f2f2] dark:bg-[#1a1a1a] text-[#4d4d4d] dark:text-[#a1a1a1] hover:bg-[#e5e5e5] dark:hover:bg-[#262626] hover:text-[#171717] dark:hover:text-white border border-transparent hover:border-[#ebebeb] dark:hover:border-[#333333]"
             ]}
-            title={preset.tagline}
+            title={loc?.tagline || preset.tagline}
           >
             <span class="text-xs">{preset.icon}</span>
-            <span>{preset.shortName}</span>
+            <span>{loc?.shortName || preset.shortName}</span>
           </button>
         );
       })}
@@ -40,13 +46,13 @@ const { activeSlug } = Astro.props;
         id="btn-reset-default" 
         type="button" 
         class="inline-flex items-center gap-1 text-[11px] font-mono text-[#8f8f8f] dark:text-[#707070] hover:text-[#171717] dark:hover:text-white transition-colors cursor-pointer"
-        title="Reset all settings to default"
+        title={t('presets.reset')}
       >
         <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8" />
           <path d="M3 3v5h5" />
         </svg>
-        <span>Reset Defaults</span>
+        <span>{t('presets.reset')}</span>
       </button>
     </div>
   </div>

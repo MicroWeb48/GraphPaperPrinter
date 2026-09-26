@@ -1,8 +1,10 @@
 ---
-// Layout.astro - Main Vercel Geist Site Layout
+// Layout.astro - Main Vercel Geist Site Layout with Full i18n & Hreflang SEO
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { type Lang } from '../i18n/ui';
+import { getLangFromUrl, getHreflangLinks, getLocalizedSeo } from '../i18n/utils';
 
 interface Props {
   title?: string;
@@ -10,17 +12,27 @@ interface Props {
   activeSlug?: string;
   schemaData?: object;
   noindex?: boolean;
+  lang?: Lang;
 }
 
 const {
-  title = "Print Graph Paper Free · Printable Graph Paper PDF & Generator Online",
-  description = "Print graph paper free online with exact 100% 1:1 scale. Generate custom printable graph paper PDF templates: 5mm metric, 1/4 inch quad, dot grid, isometric 3D, hex, & Cornell notes. Free instant vector PDF download.",
+  title,
+  description,
   activeSlug,
   schemaData,
-  noindex = false
+  noindex = false,
+  lang
 } = Astro.props;
 
+const currentLang = lang || getLangFromUrl(Astro.url);
+const locSeo = getLocalizedSeo(currentLang);
+
+const pageTitle = title || locSeo.title;
+const pageDescription = description || locSeo.description;
+const pageKeywords = locSeo.keywords;
+
 const canonicalUrl = new URL(Astro.url.pathname, "https://graph-paper-printer.com").href;
+const hreflangLinks = getHreflangLinks(Astro.url, "https://graph-paper-printer.com");
 const ogImageUrl = "https://graph-paper-printer.com/og-image.svg";
 
 const defaultSchema = {
@@ -32,6 +44,7 @@ const defaultSchema = {
       "name": "Graph Paper Printer",
       "url": "https://graph-paper-printer.com",
       "description": "Free online graph paper printer and vector PDF generator with exact 1:1 physical scale precision for US Letter, A4, and large formats.",
+      "inLanguage": currentLang,
       "applicationCategory": "DesignApplication, UtilitiesApplication, EducationalApplication",
       "operatingSystem": "All",
       "browserRequirements": "Requires JavaScript. Requires HTML5.",
@@ -56,6 +69,7 @@ const defaultSchema = {
     {
       "@type": "FAQPage",
       "@id": "https://graph-paper-printer.com/#faq",
+      "inLanguage": currentLang,
       "mainEntity": [
         {
           "@type": "Question",
@@ -160,7 +174,7 @@ const defaultSchema = {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={currentLang}>
   <head>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-XX013HQ3Z8"></script>
@@ -175,13 +189,18 @@ const defaultSchema = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    
+    <!-- Canonical & SEO Alternate Hreflang Tags -->
     <link rel="canonical" href={canonicalUrl} />
+    {hreflangLinks.map((link) => (
+      <link rel="alternate" hreflang={link.hreflang} href={link.href} />
+    ))}
     
     <!-- Primary Meta Tags -->
-    <title>{title}</title>
-    <meta name="title" content={title} />
-    <meta name="description" content={description} />
-    <meta name="keywords" content="Print Graph Paper, print graph paper free, print graph paper pdf, how to print graph paper, free print graph paper, print graph paper online, Graph Paper Printer, Printable Graph Paper, printable graph paper pdf, graph paper template, 5mm graph paper, 1/4 inch grid, isometric graph paper, dot grid paper, hex grid, polar graph paper, cornell notes template, vector pdf graph paper" />
+    <title>{pageTitle}</title>
+    <meta name="title" content={pageTitle} />
+    <meta name="description" content={pageDescription} />
+    <meta name="keywords" content={pageKeywords} />
     {noindex ? (
       <meta name="robots" content="noindex, nofollow" />
     ) : (
@@ -193,10 +212,10 @@ const defaultSchema = {
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
     <meta property="og:site_name" content="Graph Paper Printer" />
-    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale" content={locSeo.ogLocale} />
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -206,8 +225,8 @@ const defaultSchema = {
     <!-- Twitter Card -->
     <meta property="twitter:card" content="summary_large_image" />
     <meta property="twitter:url" content={canonicalUrl} />
-    <meta property="twitter:title" content={title} />
-    <meta property="twitter:description" content={description} />
+    <meta property="twitter:title" content={pageTitle} />
+    <meta property="twitter:description" content={pageDescription} />
     <meta property="twitter:image" content={ogImageUrl} />
     <meta property="twitter:image:alt" content="Graph Paper Printer - Print Graph Paper Free Online (100% 1:1 Vector PDF)" />
 
@@ -234,7 +253,7 @@ const defaultSchema = {
   </head>
   <body class="flex min-h-screen flex-col bg-[#fafafa] text-[#171717] dark:bg-[#0a0a0a] dark:text-[#ededed] antialiased transition-colors duration-200">
     <div class="no-print">
-      <Header activeSlug={activeSlug} />
+      <Header activeSlug={activeSlug} lang={currentLang} />
     </div>
 
     <main class="flex-1 flex flex-col">
@@ -242,7 +261,7 @@ const defaultSchema = {
     </main>
 
     <div class="no-print">
-      <Footer />
+      <Footer lang={currentLang} />
     </div>
   </body>
 </html>
