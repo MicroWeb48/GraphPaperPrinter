@@ -15,13 +15,13 @@ const t = useTranslations(currentLang);
 <main id="paper-viewer-main" class="relative flex-1 flex flex-col min-w-0 bg-[#f2f2f2] dark:bg-[#000000] overflow-hidden transition-colors">
   
   <!-- Viewport Floating Top Toolbar (Zoom & Dimensions) -->
-  <div class="z-20 flex items-center justify-between border-b border-[#ebebeb] dark:border-[#262626] bg-white/90 dark:bg-[#121212]/90 px-3 sm:px-4 py-2 backdrop-blur-xs transition-colors">
+  <div class="z-20 flex items-center justify-between border-b border-[#ebebeb] dark:border-[#262626] bg-white/90 dark:bg-[#121212]/90 px-2.5 sm:px-4 py-1.5 sm:py-2 backdrop-blur-xs transition-colors">
     
     <!-- Dimension Badge -->
-    <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
-      <span class="inline-flex items-center gap-1.5 rounded-full bg-[#f2f2f2] dark:bg-[#1c1c1c] px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-mono text-[#171717] dark:text-[#ededed] border border-[#ebebeb] dark:border-[#2e2e2e] truncate">
+    <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 mr-2">
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-[#f2f2f2] dark:bg-[#1c1c1c] px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-mono text-[#171717] dark:text-[#ededed] border border-[#ebebeb] dark:border-[#2e2e2e] min-w-0">
         <span class="h-1.5 w-1.5 rounded-full bg-[#15803d] shrink-0"></span>
-        <span id="badge-paper-info" class="truncate">Letter · Portrait (8.5 × 11 in)</span>
+        <span id="badge-paper-info" class="truncate max-w-[125px] xs:max-w-[190px] sm:max-w-none">Letter · Portrait (8.5 × 11 in)</span>
       </span>
 
       <span id="badge-grid-info" class="hidden md:inline-flex rounded-full bg-[#fafafa] dark:bg-[#171717] px-2.5 py-1 text-xs font-mono text-[#8f8f8f] dark:text-[#a1a1a1] border border-[#ebebeb] dark:border-[#2e2e2e]">
@@ -42,7 +42,7 @@ const t = useTranslations(currentLang);
         </svg>
       </button>
 
-      <span id="label-zoom" class="w-10 sm:w-12 text-center font-mono text-[11px] font-medium text-[#171717] dark:text-[#ededed] select-none">
+      <span id="label-zoom" class="w-8 sm:w-12 text-center font-mono text-[10px] sm:text-[11px] font-medium text-[#171717] dark:text-[#ededed] select-none">
         {t('viewer.fit')}
       </span>
 
@@ -79,7 +79,7 @@ const t = useTranslations(currentLang);
   </div>
 
   <!-- Interactive Scrollable Canvas Stage -->
-  <div id="viewer-container" class="relative flex-1 overflow-auto p-3 sm:p-8 flex items-center justify-center min-h-[420px] sm:min-h-[500px] bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#262626_1px,transparent_1px)] [background-size:16px_16px] bg-[#f2f2f2] dark:bg-[#0a0a0a]">
+  <div id="viewer-container" class="relative flex-1 overflow-auto p-2 sm:p-8 flex items-center justify-center min-h-[380px] sm:min-h-[500px] bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#262626_1px,transparent_1px)] [background-size:16px_16px] bg-[#f2f2f2] dark:bg-[#0a0a0a]">
     
     <!-- Paper Sheet Wrapper -->
     <div 
@@ -101,7 +101,7 @@ const t = useTranslations(currentLang);
   </div>
 
   <!-- Bottom Floating Action Bar (Mobile only) -->
-  <div class="lg:hidden sticky bottom-0 z-30 border-t border-[#ebebeb] dark:border-[#262626] bg-white/95 dark:bg-[#121212]/95 backdrop-blur-md p-3 flex items-center gap-2 shadow-lg">
+  <div class="lg:hidden sticky bottom-0 z-30 border-t border-[#ebebeb] dark:border-[#262626] bg-white/95 dark:bg-[#121212]/95 backdrop-blur-md p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center gap-2 shadow-lg">
     <button 
       id="btn-mobile-edit-grid" 
       type="button" 

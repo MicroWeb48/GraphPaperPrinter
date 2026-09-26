@@ -33,7 +33,7 @@ const languageFlags: Record<Lang, string> = {
     <button
       id="btn-language-picker"
       type="button"
-      class="inline-flex items-center gap-1.5 rounded-[6px] border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#121212] px-2 sm:px-2.5 py-1.5 text-xs font-medium text-[#171717] dark:text-[#ededed] hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-[#d4d4d4] dark:hover:border-[#404040] transition-all cursor-pointer shadow-xs shrink-0"
+      class="inline-flex items-center gap-1 sm:gap-1.5 rounded-[6px] border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#121212] px-1.5 sm:px-2.5 py-1.5 text-xs font-medium text-[#171717] dark:text-[#ededed] hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-[#d4d4d4] dark:hover:border-[#404040] transition-all cursor-pointer shadow-xs shrink-0"
       aria-expanded="false"
       aria-haspopup="true"
       title="Change Language / Cambiar Idioma"
@@ -48,7 +48,7 @@ const languageFlags: Record<Lang, string> = {
     <!-- Language Dropdown Menu -->
     <div
       id="language-dropdown-menu"
-      class="hidden absolute right-0 top-full mt-2 w-44 rounded-[10px] border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#121212] p-1.5 shadow-xl z-50 text-xs space-y-0.5 backdrop-blur-md"
+      class="hidden absolute right-0 top-full mt-2 w-44 max-w-[calc(100vw-1.5rem)] rounded-[10px] border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#121212] p-1.5 shadow-xl z-50 text-xs space-y-0.5 backdrop-blur-md"
     >
       {(Object.entries(languages) as [Lang, string][]).map(([code, name]) => {
         const isCurrent = code === currentLang;

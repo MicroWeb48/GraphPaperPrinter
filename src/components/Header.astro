@@ -26,15 +26,15 @@ const presetCornell = getLocalizedPreset('cornell-notes-grid', currentLang);
 <header class="sticky top-0 z-40 w-full border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa]/95 dark:bg-[#0a0a0a]/90 backdrop-blur-md transition-all">
   <div class="mx-auto flex h-14 max-w-7xl items-center justify-between px-3 sm:px-6">
     <!-- Brand Wordmark -->
-    <div class="flex items-center gap-2.5 shrink-0 mr-2 sm:mr-4">
-      <a href={translatePath('/')} class="group flex items-center gap-2 text-[#171717] dark:text-[#ededed] no-underline focus:outline-none shrink-0 py-1">
+    <div class="flex items-center gap-2 min-w-0 shrink-1 sm:shrink-0 mr-1 sm:mr-4">
+      <a href={translatePath('/')} class="group flex items-center gap-2 text-[#171717] dark:text-[#ededed] no-underline focus:outline-none min-w-0 py-1">
         <div class="flex h-8 w-8 items-center justify-center rounded-[7px] bg-[#171717] dark:bg-white text-white dark:text-black shadow-xs group-hover:bg-black dark:group-hover:bg-[#ededed] transition-colors shrink-0">
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18" />
           </svg>
         </div>
-        <div class="flex flex-col shrink-0">
-          <span class="text-xs sm:text-sm font-semibold tracking-tight text-[#171717] dark:text-[#ededed] leading-tight whitespace-nowrap">{t('nav.brandTitle')}</span>
+        <div class="flex flex-col min-w-0">
+          <span class="text-xs sm:text-sm font-semibold tracking-tight text-[#171717] dark:text-[#ededed] leading-tight truncate max-w-[110px] xs:max-w-[170px] sm:max-w-none">{t('nav.brandTitle')}</span>
           <span class="hidden sm:inline text-[10px] text-[#8f8f8f] dark:text-[#707070] font-mono tracking-tight leading-tight whitespace-nowrap">graph-paper-printer.com</span>
         </div>
       </a>
@@ -118,7 +118,7 @@ const presetCornell = getLocalizedPreset('cornell-notes-grid', currentLang);
     </nav>
 
     <!-- Action Buttons -->
-    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+    <div class="flex items-center gap-1 xs:gap-1.5 sm:gap-2 shrink-0">
       <!-- Multi-Language Selector Dropdown -->
       <LanguagePicker currentLang={currentLang} variant="header" />
 
@@ -145,7 +145,7 @@ const presetCornell = getLocalizedPreset('cornell-notes-grid', currentLang);
       <button 
         id="btn-open-guide" 
         type="button" 
-        class="inline-flex items-center gap-1 rounded-[6px] border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#121212] px-2 sm:px-2.5 py-1.5 text-xs font-medium text-[#171717] dark:text-[#ededed] hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-[#d4d4d4] dark:hover:border-[#404040] transition-all cursor-pointer shadow-xs shrink-0"
+        class="inline-flex items-center justify-center gap-1 rounded-[6px] border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#121212] px-2 sm:px-2.5 py-1.5 text-xs font-medium text-[#171717] dark:text-[#ededed] hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-[#d4d4d4] dark:hover:border-[#404040] transition-all cursor-pointer shadow-xs shrink-0"
         title={t('nav.printGuide')}
       >
         <svg class="h-3.5 w-3.5 text-[#0070f3]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -174,20 +174,20 @@ const presetCornell = getLocalizedPreset('cornell-notes-grid', currentLang);
         <button 
           id="btn-trigger-download-pdf" 
           type="button" 
-          class="inline-flex items-center gap-1 sm:gap-1.5 rounded-l-full bg-[#171717] dark:bg-white pl-2.5 sm:pl-3 pr-2 py-1.5 text-xs font-medium text-white dark:text-black hover:bg-black dark:hover:bg-[#ededed] transition-all cursor-pointer active:scale-[0.98] shrink-0"
+          class="inline-flex items-center gap-1 sm:gap-1.5 rounded-l-full bg-[#171717] dark:bg-white pl-2 sm:pl-3 pr-1.5 sm:pr-2 py-1.5 text-xs font-medium text-white dark:text-black hover:bg-black dark:hover:bg-[#ededed] transition-all cursor-pointer active:scale-[0.98] shrink-0"
           title={t('nav.downloadPdf')}
         >
           <svg class="h-3.5 w-3.5 text-white dark:text-black shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" />
           </svg>
           <span class="hidden sm:inline whitespace-nowrap">{t('nav.downloadPdf')}</span>
-          <span class="inline sm:hidden whitespace-nowrap font-semibold">PDF</span>
+          <span class="inline sm:hidden whitespace-nowrap font-semibold text-[11px]">PDF</span>
         </button>
 
         <button 
           id="btn-toggle-download-menu" 
           type="button" 
-          class="inline-flex items-center justify-center rounded-r-full border-l border-white/20 dark:border-black/20 bg-[#171717] dark:bg-white px-2 py-1.5 text-white dark:text-black hover:bg-black dark:hover:bg-[#ededed] transition-all cursor-pointer shrink-0"
+          class="inline-flex items-center justify-center rounded-r-full border-l border-white/20 dark:border-black/20 bg-[#171717] dark:bg-white px-1.5 sm:px-2 py-1.5 text-white dark:text-black hover:bg-black dark:hover:bg-[#ededed] transition-all cursor-pointer shrink-0"
           title={t('nav.downloadOptions')}
           aria-expanded="false"
           aria-haspopup="true"

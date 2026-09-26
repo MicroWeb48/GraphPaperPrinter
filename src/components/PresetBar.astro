@@ -14,7 +14,7 @@ const t = useTranslations(currentLang);
 ---
 
 <div class="w-full border-b border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#121212] py-2 px-3 sm:px-6 transition-colors">
-  <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 overflow-x-auto scrollbar-none scroll-smooth">
+  <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 overflow-x-auto scrollbar-none scroll-smooth [touch-action:pan-x]">
     <div class="flex items-center gap-1.5 shrink-0 py-0.5">
       <span class="text-[11px] font-mono uppercase tracking-wider text-[#8f8f8f] dark:text-[#707070] mr-1 hidden sm:inline">{t('presets.title')}</span>
       
@@ -26,7 +26,7 @@ const t = useTranslations(currentLang);
             type="button"
             data-preset-slug={preset.slug}
             class:list={[
-              "preset-btn inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-all cursor-pointer select-none",
+              "preset-btn inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-all cursor-pointer select-none shrink-0 whitespace-nowrap",
               isActive 
                 ? "bg-[#171717] dark:bg-white text-white dark:text-black shadow-xs font-semibold" 
                 : "bg-[#f2f2f2] dark:bg-[#1a1a1a] text-[#4d4d4d] dark:text-[#a1a1a1] hover:bg-[#e5e5e5] dark:hover:bg-[#262626] hover:text-[#171717] dark:hover:text-white border border-transparent hover:border-[#ebebeb] dark:hover:border-[#333333]"
@@ -34,7 +34,7 @@ const t = useTranslations(currentLang);
             title={loc?.tagline || preset.tagline}
           >
             <span class="text-xs">{preset.icon}</span>
-            <span>{loc?.shortName || preset.shortName}</span>
+            <span class="whitespace-nowrap">{loc?.shortName || preset.shortName}</span>
           </button>
         );
       })}
