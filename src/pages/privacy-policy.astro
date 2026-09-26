@@ -1,33 +1,35 @@
 ---
-// src/pages/privacy-policy.astro - Privacy Policy
+// src/pages/privacy-policy.astro - Privacy Policy (Default English)
 import Layout from '../layouts/Layout.astro';
+import { PRIVACY_CONTENT } from '../i18n/legal-content';
 
-const pageTitle = "Privacy Policy · Graph Paper Printer";
-const pageDesc = "Privacy Policy for graph-paper-printer.com. Learn how we protect your privacy with 100% client-side rendering and zero personal data collection.";
+const lang = 'en';
+const content = PRIVACY_CONTENT.en;
 
 const schema = {
   "@context": "https://schema.org",
   "@type": "WebPage",
-  "name": "Privacy Policy",
+  "name": content.metaTitle,
   "url": "https://graph-paper-printer.com/privacy-policy",
-  "description": pageDesc
+  "inLanguage": lang,
+  "description": content.metaDesc
 };
 ---
 
-<Layout title={pageTitle} description={pageDesc} schemaData={schema}>
+<Layout title={content.metaTitle} description={content.metaDesc} schemaData={schema} lang={lang}>
   
   <!-- Hero Header -->
   <div class="border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#0a0a0a] hero-mesh-bg py-12 px-4 sm:px-6">
     <div class="mx-auto max-w-4xl">
       <div class="inline-flex items-center gap-2 rounded-full border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#171717] px-3 py-1 text-xs font-mono text-[#4d4d4d] dark:text-[#a1a1a1] shadow-xs mb-4">
         <span>🔒</span>
-        <span>Privacy &amp; Data Protection</span>
+        <span>{content.badge}</span>
       </div>
       <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">
-        Privacy Policy
+        {content.heroTitle}
       </h1>
       <p class="text-xs sm:text-sm text-[#8f8f8f] dark:text-[#737373] mt-2 font-mono">
-        Last Updated: September 2026 · Effective Immediately
+        {content.lastUpdated}
       </p>
     </div>
   </div>
@@ -40,97 +42,83 @@ const schema = {
       <div class="rounded-[12px] border border-[#15803d]/30 bg-[#15803d]/5 dark:bg-[#15803d]/10 p-5 space-y-2">
         <h2 class="text-sm font-semibold text-[#15803d] dark:text-[#4ade80] flex items-center gap-2">
           <span>✓</span>
-          <span>Privacy Summary: Zero Tracking, 100% Client-Side Processing</span>
+          <span>{content.summaryTitle}</span>
         </h2>
         <p class="text-xs text-[#171717] dark:text-[#ededed]">
-          <strong>Graph Paper Printer</strong> is designed with a strict privacy-first architecture. All graph paper rendering, SVG generation, and vector PDF exports happen entirely within your local web browser. We do not require accounts, we do not store your files on any server, and we do not collect personal identification information.
+          {content.summaryText}
         </p>
       </div>
 
       <!-- Section 1 -->
       <section class="space-y-3">
         <h2 class="text-base sm:text-lg font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
-          1. Information We Do Not Collect
+          {content.sec1Title}
         </h2>
-        <p>
-          Because our generator operates 100% on the client side:
-        </p>
+        <p>{content.sec1Lead}</p>
         <ul class="list-disc list-inside space-y-1 pl-2">
-          <li>We do <strong>not</strong> collect names, email addresses, phone numbers, or physical addresses.</li>
-          <li>We do <strong>not</strong> require user registration, passwords, or login accounts.</li>
-          <li>We do <strong>not</strong> collect payment card information (our service is 100% free).</li>
-          <li>We do <strong>not</strong> upload, store, or view the graph designs or title headers you create in the generator.</li>
+          {content.sec1List.map(item => (
+            <li>{item}</li>
+          ))}
         </ul>
       </section>
 
       <!-- Section 2 -->
       <section class="space-y-3">
         <h2 class="text-base sm:text-lg font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
-          2. Local Browser Storage
+          {content.sec2Title}
         </h2>
-        <p>
-          We use your browser's local storage (<code class="rounded bg-[#f2f2f2] dark:bg-[#1f1f1f] px-1.5 py-0.5 font-mono text-[11px] text-[#171717] dark:text-[#ededed]">localStorage</code>) exclusively for saving non-identifiable user interface preferences:
-        </p>
+        <p>{content.sec2Lead}</p>
         <ul class="list-disc list-inside space-y-1 pl-2">
-          <li><code class="font-mono text-[11px]">theme</code>: Stores your preference for Light Mode or Dark Mode.</li>
+          {content.sec2List.map(item => (
+            <li>{item}</li>
+          ))}
         </ul>
-        <p>
-          This data remains exclusively on your device and is never transmitted to our servers. You can clear this at any time by clearing your browser cache.
-        </p>
+        <p>{content.sec2Foot}</p>
       </section>
 
       <!-- Section 3 -->
       <section class="space-y-3">
         <h2 class="text-base sm:text-lg font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
-          3. Third-Party Services &amp; Content Delivery
+          {content.sec3Title}
         </h2>
-        <p>
-          To deliver fast and reliable performance globally, our static assets may utilize standard, privacy-compliant Content Delivery Networks (CDNs) and web font providers:
-        </p>
+        <p>{content.sec3Lead}</p>
         <ul class="list-disc list-inside space-y-1 pl-2">
-          <li><strong>Google Fonts:</strong> We load the Geist and Geist Mono font stylesheets to ensure clean typography. Google's font delivery services do not use cookies.</li>
-          <li><strong>Web Server Access Logs:</strong> Like virtually all websites, our hosting servers automatically record standard anonymous request headers (such as IP address, browser type, referring URL, and timestamp) for diagnostic, security, and DDOS mitigation purposes.</li>
+          {content.sec3List.map(item => (
+            <li>{item}</li>
+          ))}
         </ul>
       </section>
 
       <!-- Section 4 -->
       <section class="space-y-3">
         <h2 class="text-base sm:text-lg font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
-          4. Cookies and Web Beacons
+          {content.sec4Title}
         </h2>
-        <p>
-          <strong>graph-paper-printer.com</strong> does not use advertising cookies, marketing pixels, or tracking beacons. We do not partner with third-party behavioral advertising networks.
-        </p>
+        <p>{content.sec4Text}</p>
       </section>
 
       <!-- Section 5 -->
       <section class="space-y-3">
         <h2 class="text-base sm:text-lg font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
-          5. Children's Privacy (COPPA &amp; GDPR Compliance)
+          {content.sec5Title}
         </h2>
-        <p>
-          Our website provides educational and utility tools suitable for students, educators, and children of all ages. We do not knowingly solicit, collect, or process any personal data from children under the age of 13 (or under 16 in the European Economic Area).
-        </p>
+        <p>{content.sec5Text}</p>
       </section>
 
       <!-- Section 6 -->
       <section class="space-y-3">
         <h2 class="text-base sm:text-lg font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
-          6. Changes to This Privacy Policy
+          {content.sec6Title}
         </h2>
-        <p>
-          We may update this Privacy Policy from time to time to reflect improvements to our tool or legal compliance requirements. Any revisions will be posted on this page with an updated "Last Updated" date.
-        </p>
+        <p>{content.sec6Text}</p>
       </section>
 
       <!-- Section 7 -->
       <section class="space-y-3">
         <h2 class="text-base sm:text-lg font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
-          7. Contact Information
+          {content.sec7Title}
         </h2>
-        <p>
-          If you have any questions, feedback, or privacy inquiries regarding <strong>graph-paper-printer.com</strong>, you can contact us via our open web repository or by visiting our website.
-        </p>
+        <p>{content.sec7Text}</p>
       </section>
 
       <!-- Back Link -->

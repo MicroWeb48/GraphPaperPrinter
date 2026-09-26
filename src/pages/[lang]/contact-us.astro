@@ -2,7 +2,8 @@
 // src/pages/[lang]/contact-us.astro - Localized Contact Page
 import Layout from '../../layouts/Layout.astro';
 import { locales, type Lang } from '../../i18n/ui';
-import { useTranslations, useTranslatedPath } from '../../i18n/utils';
+import { useTranslatedPath } from '../../i18n/utils';
+import { CONTACT_CONTENT } from '../../i18n/legal-content';
 
 export function getStaticPaths() {
   return locales
@@ -13,129 +14,226 @@ export function getStaticPaths() {
 }
 
 const { lang } = Astro.params as { lang: Lang };
-const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
-
-const titles: Record<Lang, { title: string; desc: string; hero: string; subtitle: string }> = {
-  en: {
-    title: "Contact Us · Graph Paper Printer | Feedback & Support",
-    desc: "Get in touch with the Graph Paper Printer team. Suggest new grid types, report rendering issues, ask print calibration questions, or share feedback.",
-    hero: "Get in Touch",
-    subtitle: "Have a feature suggestion, need a custom grid template, or have questions about printer calibration? We'd love to hear from you."
-  },
-  es: {
-    title: "Contacto · Graph Paper Printer | Soporte y Sugerencias",
-    desc: "Ponte en contacto con el equipo de Graph Paper Printer. Sugiere nuevos tipos de cuadrícula, reporta incidencias o comparte tus comentarios.",
-    hero: "Ponte en Contacto",
-    subtitle: "¿Tienes alguna sugerencia de función, necesitas una plantilla especial o tienes dudas sobre la calibración de tu impresora? Escríbenos."
-  },
-  ja: {
-    title: "お問い合わせ · Graph Paper Printer | サポート＆フィードバック",
-    desc: "Graph Paper Printerチームへのお問い合わせ。新しい方眼パターンのリクエスト、不具合報告、印刷設定のご質問などをお寄せください。",
-    hero: "お問い合わせ",
-    subtitle: "新機能のご要望、特殊な方眼テンプレートのリクエスト、印刷キャリブレーションに関するご質問など、お気軽にご連絡ください。"
-  },
-  fr: {
-    title: "Contact · Graph Paper Printer | Support et Retours",
-    desc: "Contactez l'équipe de Graph Paper Printer. Proposez de nouveaux modèles de grilles ou posez vos questions sur le calibrage d'impression.",
-    hero: "Contactez-Nous",
-    subtitle: "Une suggestion de fonctionnalité, un besoin spécifique de quadrillage ou une question de calibrage ? N'hésitez pas à nous écrire."
-  },
-  de: {
-    title: "Kontakt · Graph Paper Printer | Feedback & Support",
-    desc: "Kontaktieren Sie das Team von Graph Paper Printer für Feedback, Anregungen zu neuen Rastern oder Fragen zur Druckerkalibrierung.",
-    hero: "Kontaktieren Sie uns",
-    subtitle: "Haben Sie Vorschläge für neue Funktionen, spezielle Rasteranforderungen oder Fragen zum maßstabsgetreuen Drucken? Wir freuen uns auf Ihre Nachricht."
-  },
-  pt: {
-    title: "Contato · Graph Paper Printer | Suporte e Feedback",
-    desc: "Entre em contato com a equipe do Graph Paper Printer. Sugira novos tipos de grade ou tire dúvidas sobre calibração de impressão.",
-    hero: "Fale Conosco",
-    subtitle: "Tem sugestões de novos recursos, precisa de uma grade personalizada ou tem dúvidas sobre a escala de impressão? Escreva para nós."
-  },
-  ko: {
-    title: "문의하기 · Graph Paper Printer | 피드백 및 고객지원",
-    desc: "Graph Paper Printer 팀에 문의하세요. 새로운 모눈종이 패턴 제안, 렌더링 오류 제보, 프린터 보정 관련 질문을 보내실 수 있습니다.",
-    hero: "문의 및 피드백",
-    subtitle: "새로운 그리드 기능 제안, 맞춤형 템플릿 요청, 1:1 실측 인쇄 보정 관련 문의가 있으시면 언제든지 연락해 주세요."
-  },
-  it: {
-    title: "Contattaci · Graph Paper Printer | Supporto e Feedback",
-    desc: "Contatta il team di Graph Paper Printer. Suggerisci nuovi tipi di griglia o fai domande sulla calibrazione di stampa.",
-    hero: "Mettiti in Contatto",
-    subtitle: "Hai suggerimenti su nuove funzioni, necessiti di un modello specifico o hai dubbi sulla calibrazione della stampante? Scrivici."
-  }
-};
-
-const meta = titles[lang] || titles.en;
+const content = CONTACT_CONTENT[lang] || CONTACT_CONTENT.en;
 
 const schema = {
   "@context": "https://schema.org",
   "@type": "ContactPage",
-  "name": meta.title,
+  "name": content.metaTitle,
   "url": `https://graph-paper-printer.com/${lang}/contact-us`,
   "inLanguage": lang,
-  "description": meta.desc
+  "description": content.metaDesc,
+  "mainEntity": {
+    "@type": "Organization",
+    "name": "Graph Paper Printer",
+    "url": "https://graph-paper-printer.com",
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "contactType": "Customer Support",
+      "email": "support@graph-paper-printer.com"
+    }
+  }
 };
 ---
 
-<Layout title={meta.title} description={meta.desc} schemaData={schema} lang={lang}>
+<Layout title={content.metaTitle} description={content.metaDesc} schemaData={schema} lang={lang}>
   
   <!-- Hero Section -->
   <div class="border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#0a0a0a] hero-mesh-bg py-12 px-4 sm:px-6">
     <div class="mx-auto max-w-4xl">
       <div class="inline-flex items-center gap-2 rounded-full border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#171717] px-3 py-1 text-xs font-mono text-[#4d4d4d] dark:text-[#a1a1a1] shadow-xs mb-4">
         <span>✉️</span>
-        <span>{t('footer.contactUs')}</span>
+        <span>{content.badge}</span>
       </div>
       <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">
-        {meta.hero}
+        {content.heroTitle}
       </h1>
       <p class="text-sm sm:text-base text-[#4d4d4d] dark:text-[#a1a1a1] mt-3 leading-relaxed max-w-2xl">
-        {meta.subtitle}
+        {content.heroSubtitle}
       </p>
     </div>
   </div>
 
-  <!-- Contact Cards & Form -->
+  <!-- Main Content Body -->
   <div class="w-full bg-white dark:bg-[#0a0a0a] py-12 px-4 sm:px-6">
-    <div class="mx-auto max-w-4xl space-y-10">
+    <div class="mx-auto max-w-4xl">
       
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <!-- Direct Support -->
-        <div class="rounded-[12px] border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212] p-5 space-y-2">
-          <div class="text-xl">📩</div>
-          <h3 class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">Email Support</h3>
-          <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1]">For technical questions and feature requests.</p>
-          <a href="mailto:support@graph-paper-printer.com" class="text-xs font-mono text-[#0070f3] hover:underline block pt-2">support@graph-paper-printer.com</a>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+        
+        <!-- Left: Contact Form -->
+        <div class="lg:col-span-2 space-y-6">
+          <div class="p-6 sm:p-8 rounded-2xl border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa]/50 dark:bg-[#121212]/50 shadow-xs">
+            <h2 class="text-lg sm:text-xl font-semibold text-[#171717] dark:text-[#ededed] mb-1">
+              {content.formTitle}
+            </h2>
+            <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] mb-6">
+              {content.formSubtitle}
+            </p>
+
+            <form id="contact-form" class="space-y-4">
+              
+              <!-- Name & Email Row -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="space-y-1.5">
+                  <label for="contact-name" class="block text-xs font-medium text-[#171717] dark:text-[#ededed]">
+                    {content.nameLabel} <span class="text-red-500">*</span>
+                  </label>
+                  <input 
+                    type="text" 
+                    id="contact-name" 
+                    name="name" 
+                    required 
+                    placeholder={content.namePlaceholder}
+                    class="w-full rounded-[8px] border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#171717] px-3.5 py-2 text-xs text-[#171717] dark:text-[#ededed] placeholder-[#a1a1a1] focus:border-[#0070f3] focus:outline-none focus:ring-1 focus:ring-[#0070f3] transition-all"
+                  />
+                </div>
+
+                <div class="space-y-1.5">
+                  <label for="contact-email" class="block text-xs font-medium text-[#171717] dark:text-[#ededed]">
+                    {content.emailLabel} <span class="text-red-500">*</span>
+                  </label>
+                  <input 
+                    type="email" 
+                    id="contact-email" 
+                    name="email" 
+                    required 
+                    placeholder={content.emailPlaceholder}
+                    class="w-full rounded-[8px] border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#171717] px-3.5 py-2 text-xs text-[#171717] dark:text-[#ededed] placeholder-[#a1a1a1] focus:border-[#0070f3] focus:outline-none focus:ring-1 focus:ring-[#0070f3] transition-all"
+                  />
+                </div>
+              </div>
+
+              <!-- Topic / Category Selection -->
+              <div class="space-y-1.5">
+                <label for="contact-topic" class="block text-xs font-medium text-[#171717] dark:text-[#ededed]">
+                  {content.topicLabel}
+                </label>
+                <select 
+                  id="contact-topic" 
+                  name="topic" 
+                  class="w-full rounded-[8px] border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#171717] px-3.5 py-2 text-xs text-[#171717] dark:text-[#ededed] focus:border-[#0070f3] focus:outline-none focus:ring-1 focus:ring-[#0070f3] transition-all cursor-pointer"
+                >
+                  {content.topicOptions.map(opt => (
+                    <option value={opt.value}>{opt.label}</option>
+                  ))}
+                </select>
+              </div>
+
+              <!-- Message Textarea -->
+              <div class="space-y-1.5">
+                <label for="contact-message" class="block text-xs font-medium text-[#171717] dark:text-[#ededed]">
+                  {content.messageLabel} <span class="text-red-500">*</span>
+                </label>
+                <textarea 
+                  id="contact-message" 
+                  name="message" 
+                  rows="5" 
+                  required 
+                  placeholder={content.messagePlaceholder}
+                  class="w-full rounded-[8px] border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#171717] px-3.5 py-2.5 text-xs text-[#171717] dark:text-[#ededed] placeholder-[#a1a1a1] focus:border-[#0070f3] focus:outline-none focus:ring-1 focus:ring-[#0070f3] transition-all resize-y"
+                ></textarea>
+              </div>
+
+              <!-- Submit Button -->
+              <div>
+                <button 
+                  type="submit" 
+                  id="btn-submit-contact"
+                  class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 px-6 py-2.5 text-xs font-medium text-white shadow-md hover:opacity-95 transition-opacity cursor-pointer active:scale-[0.99]"
+                >
+                  <span>{content.submitBtn}</span>
+                  <span>→</span>
+                </button>
+              </div>
+
+              <!-- Success Alert (Hidden by default) -->
+              <div id="contact-success-msg" class="hidden p-4 rounded-xl border border-emerald-200 dark:border-emerald-900/50 bg-emerald-50 dark:bg-emerald-950/20 text-xs text-emerald-900 dark:text-emerald-200 leading-relaxed">
+                {content.successMsg}
+              </div>
+
+            </form>
+          </div>
         </div>
 
-        <!-- Print Calibration FAQ -->
-        <div class="rounded-[12px] border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212] p-5 space-y-2">
-          <div class="text-xl">📏</div>
-          <h3 class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">Print Calibration</h3>
-          <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1]">Check our 100% scale printer calibration instructions.</p>
-          <a href={translatePath('/#faq-section')} class="text-xs text-[#0070f3] hover:underline block pt-2">{t('footer.faqs')} →</a>
+        <!-- Right: Direct Channels & Information -->
+        <div class="space-y-6">
+          
+          <!-- Direct Email Card -->
+          <div class="p-5 rounded-2xl border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212]">
+            <div class="flex items-center gap-2 text-sm font-semibold text-[#171717] dark:text-[#ededed] mb-2">
+              <span class="text-base">📧</span> {content.directTitle}
+            </div>
+            <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed mb-3">
+              {content.directDesc}
+            </p>
+            <a 
+              href="mailto:support@graph-paper-printer.com" 
+              class="inline-block text-xs font-mono font-medium text-[#006fee] hover:underline break-all"
+            >
+              support@graph-paper-printer.com
+            </a>
+          </div>
+
+          <!-- Common Inquiries -->
+          <div class="p-5 rounded-2xl border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212] space-y-3">
+            <div class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">
+              {content.quickHelpTitle}
+            </div>
+            <ul class="space-y-2 text-xs text-[#4d4d4d] dark:text-[#a1a1a1]">
+              {content.quickHelpLinks.map(link => (
+                <li>
+                  <a href={translatePath(link.url)} class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors flex items-center gap-1.5">
+                    <span>•</span> {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <!-- Calibration Tip Card -->
+          <div class="p-5 rounded-2xl border border-blue-100 dark:border-blue-950 bg-blue-50/50 dark:bg-blue-950/20 space-y-2">
+            <div class="text-xs font-semibold text-blue-900 dark:text-blue-300 flex items-center gap-1.5">
+              <span>🖨️</span> {content.printTipTitle}
+            </div>
+            <p class="text-[11px] text-blue-900/80 dark:text-blue-200/80 leading-relaxed">
+              {content.printTipDesc}
+            </p>
+          </div>
+
         </div>
 
-        <!-- GitHub / Open Tooling -->
-        <div class="rounded-[12px] border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212] p-5 space-y-2">
-          <div class="text-xl">💡</div>
-          <h3 class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">Feature Requests</h3>
-          <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1]">Suggest new paper dimensions, grids, and colors.</p>
-          <span class="text-xs text-[#15803d] dark:text-[#4ade80] font-medium block pt-2">Community Driven</span>
-        </div>
-      </div>
-
-      <!-- Back to Generator CTA -->
-      <div class="pt-6 border-t border-[#ebebeb] dark:border-[#262626] flex items-center justify-between">
-        <a href={translatePath('/')} class="inline-flex items-center gap-2 rounded-full bg-[#171717] dark:bg-white text-white dark:text-black px-4 py-2 text-xs font-semibold hover:opacity-90 transition-opacity">
-          <span>←</span>
-          <span>{t('footer.generator')}</span>
-        </a>
       </div>
 
     </div>
   </div>
+
+  <script is:inline>
+    // Handle form submit gracefully with mailto fallback
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('contact-form');
+      const successMsg = document.getElementById('contact-success-msg');
+
+      if (form) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('contact-name')?.value || '';
+          const email = document.getElementById('contact-email')?.value || '';
+          const topic = document.getElementById('contact-topic')?.value || '';
+          const message = document.getElementById('contact-message')?.value || '';
+
+          const subject = encodeURIComponent(`[Graph Paper Printer] ${topic.toUpperCase()}: Message from ${name}`);
+          const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\nTopic: ${topic}\n\nMessage:\n${message}`);
+
+          // Open mailto link
+          window.location.href = `mailto:support@graph-paper-printer.com?subject=${subject}&body=${body}`;
+
+          if (successMsg) {
+            successMsg.classList.remove('hidden');
+          }
+        });
+      }
+    });
+  </script>
 
 </Layout>

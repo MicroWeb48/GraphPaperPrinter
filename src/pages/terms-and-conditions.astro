@@ -1,36 +1,38 @@
 ---
-// src/pages/terms-and-conditions.astro - Terms & Conditions
+// src/pages/terms-and-conditions.astro - Terms & Conditions (Default English)
 import Layout from '../layouts/Layout.astro';
+import { TERMS_CONTENT } from '../i18n/legal-content';
 
-const pageTitle = "Terms & Conditions · Graph Paper Printer";
-const pageDesc = "Terms and Conditions of use for Graph Paper Printer (graph-paper-printer.com). Free for personal, academic, commercial, and tabletop gaming use.";
+const lang = 'en';
+const content = TERMS_CONTENT.en;
 
 const schema = {
   "@context": "https://schema.org",
   "@type": "WebPage",
-  "name": "Terms and Conditions",
+  "name": content.metaTitle,
   "url": "https://graph-paper-printer.com/terms-and-conditions",
-  "description": pageDesc
+  "inLanguage": lang,
+  "description": content.metaDesc
 };
 ---
 
-<Layout title={pageTitle} description={pageDesc} schemaData={schema}>
+<Layout title={content.metaTitle} description={content.metaDesc} schemaData={schema} lang={lang}>
   
   <!-- Hero Section -->
   <div class="border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#0a0a0a] hero-mesh-bg py-12 px-4 sm:px-6">
     <div class="mx-auto max-w-4xl">
       <div class="inline-flex items-center gap-2 rounded-full border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#171717] px-3 py-1 text-xs font-mono text-[#4d4d4d] dark:text-[#a1a1a1] shadow-xs mb-4">
         <span>📜</span>
-        <span>Legal Documentation</span>
+        <span>{content.badge}</span>
       </div>
       <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">
-        Terms and Conditions
+        {content.heroTitle}
       </h1>
       <p class="text-sm sm:text-base text-[#4d4d4d] dark:text-[#a1a1a1] mt-3 leading-relaxed max-w-2xl">
-        Clear, straightforward terms outlining your rights to generate, print, customize, and freely utilize our printable graph paper templates.
+        {content.heroSubtitle}
       </p>
       <div class="text-xs font-mono text-[#737373] dark:text-[#8f8f8f] mt-4">
-        Last Updated: September 2026
+        {content.lastUpdated}
       </div>
     </div>
   </div>
@@ -42,56 +44,56 @@ const schema = {
       <!-- 1. Agreement to Terms -->
       <section class="space-y-4">
         <h2 class="text-xl sm:text-2xl font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
-          1. Agreement to Terms
+          {content.sec1Title}
         </h2>
         <p class="text-xs sm:text-sm text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
-          By accessing and utilizing <strong>Graph Paper Printer</strong> (<a href="https://graph-paper-printer.com" class="text-[#006fee] hover:underline">graph-paper-printer.com</a>), you agree to be bound by these Terms and Conditions and our <a href="/privacy-policy" class="text-[#006fee] hover:underline">Privacy Policy</a>. If you do not agree to these terms, please discontinue using the service.
+          {content.sec1Text}
         </p>
       </section>
 
       <!-- 2. Permitted Use & License -->
       <section class="space-y-4">
         <h2 class="text-xl sm:text-2xl font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
-          2. Permitted Use & Free License
+          {content.sec2Title}
         </h2>
         <p class="text-xs sm:text-sm text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
-          We believe high-precision mathematical grids and graph paper should be universally accessible without paywalls, subscriptions, or watermarks. Under these terms:
+          {content.sec2Lead}
         </p>
         
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
           <div class="p-4 rounded-xl border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212]">
             <div class="text-sm font-semibold text-[#171717] dark:text-[#ededed] flex items-center gap-2 mb-2">
-              <span class="text-emerald-600 dark:text-emerald-400">✓</span> Personal & Educational
+              <span class="text-emerald-600 dark:text-emerald-400">✓</span> {content.cardPersonalTitle}
             </div>
             <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
-              You may print unlimited copies for personal study, homework assignments, classroom handouts, laboratory logs, bullet journaling, and sketchbooks.
+              {content.cardPersonalDesc}
             </p>
           </div>
 
           <div class="p-4 rounded-xl border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212]">
             <div class="text-sm font-semibold text-[#171717] dark:text-[#ededed] flex items-center gap-2 mb-2">
-              <span class="text-emerald-600 dark:text-emerald-400">✓</span> Commercial & Professional
+              <span class="text-emerald-600 dark:text-emerald-400">✓</span> {content.cardCommercialTitle}
             </div>
             <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
-              Engineers, architects, craftspeople, and designers may use printed or exported sheets for client presentations, drafting, woodworking, and commercial manufacturing schematics.
+              {content.cardCommercialDesc}
             </p>
           </div>
 
           <div class="p-4 rounded-xl border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212]">
             <div class="text-sm font-semibold text-[#171717] dark:text-[#ededed] flex items-center gap-2 mb-2">
-              <span class="text-emerald-600 dark:text-emerald-400">✓</span> Tabletop Gaming & RPGs
+              <span class="text-emerald-600 dark:text-emerald-400">✓</span> {content.cardGamingTitle}
             </div>
             <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
-              Dungeon Masters and game designers are free to generate hexagonal, square, or isometric maps for D&D, board games, miniature wargames, and published adventures.
+              {content.cardGamingDesc}
             </p>
           </div>
 
           <div class="p-4 rounded-xl border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212]">
             <div class="text-sm font-semibold text-[#171717] dark:text-[#ededed] flex items-center gap-2 mb-2">
-              <span class="text-red-500">✕</span> Restrictions
+              <span class="text-red-500">✕</span> {content.cardRestrictedTitle}
             </div>
             <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
-              You may not clone, scrape, reverse engineer the website code for malicious purposes, or resell the generator interface as your own proprietary software.
+              {content.cardRestrictedDesc}
             </p>
           </div>
         </div>
@@ -100,67 +102,67 @@ const schema = {
       <!-- 3. Accuracy & Print Calibration -->
       <section class="space-y-4">
         <h2 class="text-xl sm:text-2xl font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
-          3. Mathematical Accuracy & Printer Calibration
+          {content.sec3Title}
         </h2>
         <p class="text-xs sm:text-sm text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
-          Graph Paper Printer utilizes native PostScript/PDF coordinate systems (72 PostScript points per inch / 2.8346 points per mm) to ensure <strong>true 1:1 physical scale</strong> outputs.
+          {content.sec3Text}
         </p>
         <div class="p-4 rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50/50 dark:bg-amber-950/20 text-xs sm:text-sm text-amber-900 dark:text-amber-200 leading-relaxed">
-          <strong>Important Calibration Notice:</strong> Physical accuracy on paper depends on your printer dialog settings. You must set <strong>"Scale: 100%"</strong> or <strong>"Actual Size"</strong> (disable "Fit to Printable Area" / "Shrink oversized pages") in your print dialog. While our vector code is exact, we cannot guarantee physical scale against miscalibrated printer hardware or incorrect user print scaling settings.
+          <strong>{content.calibAlertTitle}</strong> {content.calibAlertText}
         </div>
       </section>
 
       <!-- 4. Intellectual Property -->
       <section class="space-y-4">
         <h2 class="text-xl sm:text-2xl font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
-          4. Intellectual Property
+          {content.sec4Title}
         </h2>
         <p class="text-xs sm:text-sm text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
-          The software interface, interactive visual controls, brand assets, logos, and custom client-side grid algorithms comprising <strong>graph-paper-printer.com</strong> are the intellectual property of Graph Paper Printer. Standard geometric patterns (Cartesian grids, isometric dots, polar angles, logarithmic coordinates) are public domain mathematical constructs and are freely usable by you.
+          {content.sec4Text}
         </p>
       </section>
 
       <!-- 5. Disclaimer of Warranties -->
       <section class="space-y-4">
         <h2 class="text-xl sm:text-2xl font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
-          5. Disclaimer of Warranties
+          {content.sec5Title}
         </h2>
         <p class="text-xs sm:text-sm text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
-          Graph Paper Printer is provided on an <strong>"AS IS"</strong> and <strong>"AS AVAILABLE"</strong> basis without warranties of any kind, whether express or implied. While we strive for absolute accuracy, high reliability, and continuous uptime, we make no guarantees that the service will be error-free, uninterrupted, or free of bugs.
+          {content.sec5Text}
         </p>
       </section>
 
       <!-- 6. Limitation of Liability -->
       <section class="space-y-4">
         <h2 class="text-xl sm:text-2xl font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
-          6. Limitation of Liability
+          {content.sec6Title}
         </h2>
         <p class="text-xs sm:text-sm text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
-          In no event shall Graph Paper Printer, its developers, or affiliates be liable for any indirect, incidental, consequential, or punitive damages resulting from the use or inability to use the generated templates or website tools (including but not limited to manufacturing defects, architectural drafting discrepancies, or printing costs).
+          {content.sec6Text}
         </p>
       </section>
 
       <!-- 7. Modifications to Terms -->
       <section class="space-y-4">
         <h2 class="text-xl sm:text-2xl font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
-          7. Modifications to Terms
+          {content.sec7Title}
         </h2>
         <p class="text-xs sm:text-sm text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
-          We reserve the right to revise or update these Terms and Conditions at any time. Any changes will be posted on this page with an updated "Last Updated" timestamp. Your continued use of the website following any changes signifies your acceptance of the updated terms.
+          {content.sec7Text}
         </p>
       </section>
 
       <!-- Contact / CTA -->
       <div class="mt-12 p-6 rounded-2xl border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212] flex flex-col sm:flex-row items-center justify-between gap-6">
         <div>
-          <h3 class="text-base font-semibold text-[#171717] dark:text-[#ededed]">Questions about our terms?</h3>
-          <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] mt-1">Ready to create and print your customized graph paper?</p>
+          <h3 class="text-base font-semibold text-[#171717] dark:text-[#ededed]">{content.ctaTitle}</h3>
+          <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] mt-1">{content.ctaSubtitle}</p>
         </div>
         <a 
           href="/" 
           class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 px-5 py-2.5 text-xs sm:text-sm font-medium text-white shadow-md hover:opacity-95 transition-opacity shrink-0"
         >
-          <span>Launch Generator</span>
+          <span>{content.ctaButton}</span>
           <span>→</span>
         </a>
       </div>

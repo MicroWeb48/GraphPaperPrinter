@@ -2,7 +2,8 @@
 // src/pages/[lang]/about-us.astro - Localized About Page
 import Layout from '../../layouts/Layout.astro';
 import { locales, type Lang } from '../../i18n/ui';
-import { useTranslations, useTranslatedPath } from '../../i18n/utils';
+import { useTranslatedPath } from '../../i18n/utils';
+import { ABOUT_CONTENT } from '../../i18n/legal-content';
 
 export function getStaticPaths() {
   return locales
@@ -13,86 +14,40 @@ export function getStaticPaths() {
 }
 
 const { lang } = Astro.params as { lang: Lang };
-const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
-
-const titles: Record<Lang, { title: string; desc: string; hero: string; subtitle: string }> = {
-  en: {
-    title: "About Us · Graph Paper Printer | Free 1:1 Vector PDF Engine",
-    desc: "Learn about Graph Paper Printer (graph-paper-printer.com), our mission to provide mathematically accurate 1:1 scale printable graph paper, and our client-side vector engine.",
-    hero: "High-Precision Paper, Zero Compromises.",
-    subtitle: "We built graph-paper-printer.com to replace outdated, ad-heavy websites with a fast, modern, mathematically accurate vector generation engine."
-  },
-  es: {
-    title: "Sobre Nosotros · Graph Paper Printer | Motor Vectorial 1:1",
-    desc: "Conoce más sobre Graph Paper Printer (graph-paper-printer.com), nuestra misión de ofrecer papel milimetrado imprimible a escala física 1:1 exacta y nuestro motor vectorial.",
-    hero: "Papel de Alta Precisión, Sin Concesiones.",
-    subtitle: "Creamos graph-paper-printer.com para ofrecer una herramienta moderna, ultrarrápida y matemáticamente exacta para imprimir papel milimetrado gratis."
-  },
-  ja: {
-    title: "サイトについて · Graph Paper Printer | 無料1:1ベクター方眼紙エンジン",
-    desc: "Graph Paper Printer（graph-paper-printer.com）のミッション、1:1実寸物理印刷を実現する高精度ベクター生成エンジンについてご紹介します。",
-    hero: "最高精度の用紙を、妥協のない品質で。",
-    subtitle: "graph-paper-printer.comは、数学的に正確な1:1実寸ベクター方眼紙を瞬時に作成・印刷できるモダンなWebツールです。"
-  },
-  fr: {
-    title: "À Propos · Graph Paper Printer | Moteur Vectoriel 1:1 Gratuit",
-    desc: "Découvrez Graph Paper Printer (graph-paper-printer.com), notre mission de fournir du papier millimétré à échelle 1:1 physique exacte.",
-    hero: "Papier Haute Précision, Sans Compromis.",
-    subtitle: "Nous avons créé graph-paper-printer.com pour offrir un générateur de papier millimétré vectoriel moderne, rapide et rigoureusement exact."
-  },
-  de: {
-    title: "Über Uns · Graph Paper Printer | Kostenlose 1:1 Vektor-Engine",
-    desc: "Erfahren Sie mehr über Graph Paper Printer (graph-paper-printer.com) und unsere Mission für mathematisch präzises 1:1 Millimeterpapier.",
-    hero: "Hochpräzises Papier, Keine Kompromisse.",
-    subtitle: "Wir haben graph-paper-printer.com entwickelt, um einen schnellen, modernen und mathematisch exakten Vektor-Generator für Millimeterpapier bereitzustellen."
-  },
-  pt: {
-    title: "Sobre Nós · Graph Paper Printer | Motor Vetorial 1:1 Grátis",
-    desc: "Conheça o Graph Paper Printer (graph-paper-printer.com) e nossa missão de fornecer papel milimetrado com precisão física 1:1 exata.",
-    hero: "Papel de Alta Precisão, Sem Concessões.",
-    subtitle: "Criamos o graph-paper-printer.com para fornecer um motor vetorial moderno, rápido e matematicamente exato para impressão de papel milimetrado."
-  },
-  ko: {
-    title: "소개 · Graph Paper Printer | 무료 1:1 벡터 모눈종이 엔진",
-    desc: "Graph Paper Printer(graph-paper-printer.com)의 개발 목표와 수학적으로 정확한 1:1 실측 축척 벡터 모눈종이 엔진을 소개합니다.",
-    hero: "타협 없는 최고 정밀도의 모눈종이.",
-    subtitle: "graph-paper-printer.com은 왜곡 없는 1:1 실측 인쇄가 가능한 현대적이고 초고속 벡터 모눈종이 생성기입니다."
-  },
-  it: {
-    title: "Chi Siamo · Graph Paper Printer | Motore Vettoriale 1:1 Gratuito",
-    desc: "Scopri Graph Paper Printer (graph-paper-printer.com), la nostra missione per offrire carta millimetrata stampabile in scala fisica 1:1 esatta.",
-    hero: "Carta ad Alta Precisione, Senza Compromessi.",
-    subtitle: "Abbiamo creato graph-paper-printer.com per offrire un generatore di carta millimetrata moderno, rapido e matematicamente esatto."
-  }
-};
-
-const meta = titles[lang] || titles.en;
+const content = ABOUT_CONTENT[lang] || ABOUT_CONTENT.en;
 
 const schema = {
   "@context": "https://schema.org",
   "@type": "AboutPage",
-  "name": meta.title,
+  "name": content.metaTitle,
   "url": `https://graph-paper-printer.com/${lang}/about-us`,
   "inLanguage": lang,
-  "description": meta.desc
+  "description": content.metaDesc,
+  "mainEntity": {
+    "@type": "Organization",
+    "name": "Graph Paper Printer",
+    "url": "https://graph-paper-printer.com",
+    "logo": "https://graph-paper-printer.com/og-image.svg",
+    "description": content.metaDesc
+  }
 };
 ---
 
-<Layout title={meta.title} description={meta.desc} schemaData={schema} lang={lang}>
+<Layout title={content.metaTitle} description={content.metaDesc} schemaData={schema} lang={lang}>
   
   <!-- Hero Section -->
   <div class="border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#0a0a0a] hero-mesh-bg py-12 px-4 sm:px-6">
     <div class="mx-auto max-w-4xl">
       <div class="inline-flex items-center gap-2 rounded-full border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#171717] px-3 py-1 text-xs font-mono text-[#4d4d4d] dark:text-[#a1a1a1] shadow-xs mb-4">
         <span>📐</span>
-        <span>{t('footer.aboutUs')}</span>
+        <span>{content.badge}</span>
       </div>
       <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">
-        {meta.hero}
+        {content.heroTitle}
       </h1>
       <p class="text-sm sm:text-base text-[#4d4d4d] dark:text-[#a1a1a1] mt-3 leading-relaxed max-w-2xl">
-        {meta.subtitle}
+        {content.heroSubtitle}
       </p>
     </div>
   </div>
@@ -104,71 +59,100 @@ const schema = {
       <!-- Mission & Story -->
       <section class="space-y-4">
         <h2 class="text-xl sm:text-2xl font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
-          {t('footer.aboutUs')}
+          {content.missionTitle}
         </h2>
         <p class="text-xs sm:text-sm text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
-          {t('footer.about')}
+          {content.missionP1}
         </p>
         <p class="text-xs sm:text-sm text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
-          <strong>Graph Paper Printer</strong> (<strong>graph-paper-printer.com</strong>) calculates pure vector coordinates dynamically to guarantee that when you specify a 5mm metric grid, 1/4" quad box, or isometric mesh, it prints out with 100% physical 1:1 scale accuracy on any home, school, or office printer.
+          {content.missionP2}
         </p>
       </section>
 
       <!-- 4 Core Pillars -->
       <section class="space-y-6">
-        <h2 class="text-xl font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
-          Core Principles
+        <h2 class="text-xl sm:text-2xl font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
+          {content.pillarsTitle}
         </h2>
+        
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="rounded-[12px] border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212] p-5 space-y-2">
-            <div class="flex items-center gap-2">
-              <span class="text-base">🎯</span>
-              <h3 class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">True 1:1 Physical Scale</h3>
+          
+          <div class="rounded-[12px] border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212] p-5 shadow-xs">
+            <div class="flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#171717] dark:bg-[#ededed] text-white dark:text-[#171717] text-sm mb-3">
+              ⚡
             </div>
-            <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
-              Every millimeter and fractional inch is calculated to exact device points (1 pt = 1/72 in) with zero distortion.
+            <h3 class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">{content.pillar1Title}</h3>
+            <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] mt-1.5 leading-relaxed">
+              {content.pillar1Desc}
             </p>
           </div>
 
-          <div class="rounded-[12px] border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212] p-5 space-y-2">
-            <div class="flex items-center gap-2">
-              <span class="text-base">⚡</span>
-              <h3 class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">100% Client-Side Privacy</h3>
+          <div class="rounded-[12px] border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212] p-5 shadow-xs">
+            <div class="flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#171717] dark:bg-[#ededed] text-white dark:text-[#171717] text-sm mb-3">
+              🎯
             </div>
-            <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
-              All PDF rendering runs entirely inside your browser. No personal data or generated files are sent to servers.
+            <h3 class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">{content.pillar2Title}</h3>
+            <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] mt-1.5 leading-relaxed">
+              {content.pillar2Desc}
             </p>
           </div>
 
-          <div class="rounded-[12px] border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212] p-5 space-y-2">
-            <div class="flex items-center gap-2">
-              <span class="text-base">🆓</span>
-              <h3 class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">Forever Free & Open</h3>
+          <div class="rounded-[12px] border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212] p-5 shadow-xs">
+            <div class="flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#171717] dark:bg-[#ededed] text-white dark:text-[#171717] text-sm mb-3">
+              🎨
             </div>
-            <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
-              No login walls, subscriptions, or forced watermarks. Free for education, personal hobbies, and professional use.
+            <h3 class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">{content.pillar3Title}</h3>
+            <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] mt-1.5 leading-relaxed">
+              {content.pillar3Desc}
             </p>
           </div>
 
-          <div class="rounded-[12px] border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212] p-5 space-y-2">
-            <div class="flex items-center gap-2">
-              <span class="text-base">🌐</span>
-              <h3 class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">Multi-Language & Global</h3>
+          <div class="rounded-[12px] border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212] p-5 shadow-xs">
+            <div class="flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#171717] dark:bg-[#ededed] text-white dark:text-[#171717] text-sm mb-3">
+              🛡️
             </div>
-            <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
-              Available in 8 languages with full support for international paper sizes (A4, A3, A5, US Letter, Legal, Tabloid).
+            <h3 class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">{content.pillar4Title}</h3>
+            <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] mt-1.5 leading-relaxed">
+              {content.pillar4Desc}
             </p>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Who We Support -->
+      <section class="space-y-4">
+        <h2 class="text-xl sm:text-2xl font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
+          {content.whoTitle}
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-xs">
+          <div class="rounded-[8px] border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212] p-4">
+            <span class="font-semibold text-[#171717] dark:text-[#ededed] block text-sm">{content.who1Title}</span>
+            <span class="text-[#4d4d4d] dark:text-[#a1a1a1] mt-1 block">{content.who1Desc}</span>
+          </div>
+          <div class="rounded-[8px] border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212] p-4">
+            <span class="font-semibold text-[#171717] dark:text-[#ededed] block text-sm">{content.who2Title}</span>
+            <span class="text-[#4d4d4d] dark:text-[#a1a1a1] mt-1 block">{content.who2Desc}</span>
+          </div>
+          <div class="rounded-[8px] border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212] p-4">
+            <span class="font-semibold text-[#171717] dark:text-[#ededed] block text-sm">{content.who3Title}</span>
+            <span class="text-[#4d4d4d] dark:text-[#a1a1a1] mt-1 block">{content.who3Desc}</span>
           </div>
         </div>
       </section>
 
-      <!-- Back to Generator CTA -->
-      <div class="pt-6 border-t border-[#ebebeb] dark:border-[#262626] flex items-center justify-between">
-        <a href={translatePath('/')} class="inline-flex items-center gap-2 rounded-full bg-[#171717] dark:bg-white text-white dark:text-black px-4 py-2 text-xs font-semibold hover:opacity-90 transition-opacity">
-          <span>←</span>
-          <span>{t('footer.generator')}</span>
-        </a>
-      </div>
+      <!-- Call to Action -->
+      <section class="rounded-[16px] border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212] p-8 text-center space-y-4">
+        <h3 class="text-xl font-semibold text-[#171717] dark:text-[#ededed]">{content.ctaTitle}</h3>
+        <p class="text-xs sm:text-sm text-[#4d4d4d] dark:text-[#a1a1a1] max-w-xl mx-auto leading-relaxed">
+          {content.ctaSubtitle}
+        </p>
+        <div class="pt-2">
+          <a href={translatePath('/')} class="inline-flex items-center gap-2 rounded-full bg-[#171717] dark:bg-white px-6 py-2.5 text-xs font-semibold text-white dark:text-black hover:bg-black dark:hover:bg-[#ededed] shadow-xs transition-all">
+            <span>{content.ctaButton}</span>
+          </a>
+        </div>
+      </section>
 
     </div>
   </div>

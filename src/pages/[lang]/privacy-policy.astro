@@ -2,7 +2,8 @@
 // src/pages/[lang]/privacy-policy.astro - Localized Privacy Policy
 import Layout from '../../layouts/Layout.astro';
 import { locales, type Lang } from '../../i18n/ui';
-import { useTranslations, useTranslatedPath } from '../../i18n/utils';
+import { useTranslatedPath } from '../../i18n/utils';
+import { PRIVACY_CONTENT } from '../../i18n/legal-content';
 
 export function getStaticPaths() {
   return locales
@@ -13,78 +14,33 @@ export function getStaticPaths() {
 }
 
 const { lang } = Astro.params as { lang: Lang };
-const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
-
-const titles: Record<Lang, { title: string; desc: string; hero: string }> = {
-  en: {
-    title: "Privacy Policy · Graph Paper Printer",
-    desc: "Privacy Policy for graph-paper-printer.com. Learn how we protect your privacy with 100% client-side rendering and zero personal data collection.",
-    hero: "Privacy Policy"
-  },
-  es: {
-    title: "Política de Privacidad · Graph Paper Printer",
-    desc: "Política de Privacidad de graph-paper-printer.com. Procesamiento 100% en el navegador y cero recopilación de datos personales.",
-    hero: "Política de Privacidad"
-  },
-  ja: {
-    title: "プライバシーポリシー · Graph Paper Printer",
-    desc: "Graph Paper Printer（graph-paper-printer.com）のプライバシーポリシー。ブラウザ内100%クライアントサイド処理で個人情報を収集しません。",
-    hero: "プライバシーポリシー"
-  },
-  fr: {
-    title: "Politique de Confidentialité · Graph Paper Printer",
-    desc: "Politique de confidentialité de graph-paper-printer.com. Rendu 100% côté client sans collecte de données personnelles.",
-    hero: "Politique de Confidentialité"
-  },
-  de: {
-    title: "Datenschutzerklärung · Graph Paper Printer",
-    desc: "Datenschutzerklärung für graph-paper-printer.com. 100% clientseitige Verarbeitung und keine Erfassung personenbezogener Daten.",
-    hero: "Datenschutzerklärung"
-  },
-  pt: {
-    title: "Política de Privacidade · Graph Paper Printer",
-    desc: "Política de Privacidade do graph-paper-printer.com. Processamento 100% no navegador sem coleta de dados pessoais.",
-    hero: "Política de Privacidade"
-  },
-  ko: {
-    title: "개인정보처리방침 · Graph Paper Printer",
-    desc: "graph-paper-printer.com 개인정보처리방침. 100% 브라우저 클라이언트 처리로 개인정보를 수집하지 않습니다.",
-    hero: "개인정보처리방침"
-  },
-  it: {
-    title: "Informativa sulla Privacy · Graph Paper Printer",
-    desc: "Informativa sulla privacy di graph-paper-printer.com. Elaborazione 100% client-side senza raccolta dati personali.",
-    hero: "Informativa sulla Privacy"
-  }
-};
-
-const meta = titles[lang] || titles.en;
+const content = PRIVACY_CONTENT[lang] || PRIVACY_CONTENT.en;
 
 const schema = {
   "@context": "https://schema.org",
   "@type": "WebPage",
-  "name": meta.title,
+  "name": content.metaTitle,
   "url": `https://graph-paper-printer.com/${lang}/privacy-policy`,
   "inLanguage": lang,
-  "description": meta.desc
+  "description": content.metaDesc
 };
 ---
 
-<Layout title={meta.title} description={meta.desc} schemaData={schema} lang={lang}>
+<Layout title={content.metaTitle} description={content.metaDesc} schemaData={schema} lang={lang}>
   
   <!-- Hero Header -->
   <div class="border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#0a0a0a] hero-mesh-bg py-12 px-4 sm:px-6">
     <div class="mx-auto max-w-4xl">
       <div class="inline-flex items-center gap-2 rounded-full border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#171717] px-3 py-1 text-xs font-mono text-[#4d4d4d] dark:text-[#a1a1a1] shadow-xs mb-4">
         <span>🔒</span>
-        <span>{t('footer.privacy')}</span>
+        <span>{content.badge}</span>
       </div>
       <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">
-        {meta.hero}
+        {content.heroTitle}
       </h1>
       <p class="text-xs sm:text-sm text-[#8f8f8f] dark:text-[#737373] mt-2 font-mono">
-        Effective: 2026 · graph-paper-printer.com
+        {content.lastUpdated}
       </p>
     </div>
   </div>
@@ -97,39 +53,89 @@ const schema = {
       <div class="rounded-[12px] border border-[#15803d]/30 bg-[#15803d]/5 dark:bg-[#15803d]/10 p-5 space-y-2">
         <h2 class="text-sm font-semibold text-[#15803d] dark:text-[#4ade80] flex items-center gap-2">
           <span>✓</span>
-          <span>Privacy Commitment: 100% Client-Side Rendering</span>
+          <span>{content.summaryTitle}</span>
         </h2>
         <p class="text-xs text-[#171717] dark:text-[#ededed]">
-          Graph Paper Printer operates completely inside your web browser. When you customize grid spacing, colors, or export vector PDFs, the mathematics and rendering execute on your device. We do not store, view, or upload your document configurations or generated files.
+          {content.summaryText}
         </p>
       </div>
 
+      <!-- Section 1 -->
       <section class="space-y-3">
-        <h2 class="text-base font-semibold text-[#171717] dark:text-[#ededed]">1. Information We Do Not Collect</h2>
-        <p>
-          We do not require account registration, email addresses, passwords, or payment details. The service is entirely free and open.
-        </p>
+        <h2 class="text-base sm:text-lg font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
+          {content.sec1Title}
+        </h2>
+        <p>{content.sec1Lead}</p>
+        <ul class="list-disc list-inside space-y-1 pl-2">
+          {content.sec1List.map(item => (
+            <li>{item}</li>
+          ))}
+        </ul>
       </section>
 
+      <!-- Section 2 -->
       <section class="space-y-3">
-        <h2 class="text-base font-semibold text-[#171717] dark:text-[#ededed]">2. Local Storage Usage</h2>
-        <p>
-          We use browser <code class="font-mono bg-[#f2f2f2] dark:bg-[#1f1f1f] px-1 py-0.5 rounded">localStorage</code> strictly to remember your preferred UI theme (Light/Dark mode). This data never leaves your device.
-        </p>
+        <h2 class="text-base sm:text-lg font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
+          {content.sec2Title}
+        </h2>
+        <p>{content.sec2Lead}</p>
+        <ul class="list-disc list-inside space-y-1 pl-2">
+          {content.sec2List.map(item => (
+            <li>{item}</li>
+          ))}
+        </ul>
+        <p>{content.sec2Foot}</p>
       </section>
 
+      <!-- Section 3 -->
       <section class="space-y-3">
-        <h2 class="text-base font-semibold text-[#171717] dark:text-[#ededed]">3. Analytics</h2>
-        <p>
-          We use Google Analytics with IP anonymization to evaluate aggregate traffic patterns (e.g. popular grid formats and page views) to guide tool improvements.
-        </p>
+        <h2 class="text-base sm:text-lg font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
+          {content.sec3Title}
+        </h2>
+        <p>{content.sec3Lead}</p>
+        <ul class="list-disc list-inside space-y-1 pl-2">
+          {content.sec3List.map(item => (
+            <li>{item}</li>
+          ))}
+        </ul>
       </section>
 
-      <!-- Back to Generator CTA -->
-      <div class="pt-6 border-t border-[#ebebeb] dark:border-[#262626] flex items-center justify-between">
-        <a href={translatePath('/')} class="inline-flex items-center gap-2 rounded-full bg-[#171717] dark:bg-white text-white dark:text-black px-4 py-2 text-xs font-semibold hover:opacity-90 transition-opacity">
-          <span>←</span>
-          <span>{t('footer.generator')}</span>
+      <!-- Section 4 -->
+      <section class="space-y-3">
+        <h2 class="text-base sm:text-lg font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
+          {content.sec4Title}
+        </h2>
+        <p>{content.sec4Text}</p>
+      </section>
+
+      <!-- Section 5 -->
+      <section class="space-y-3">
+        <h2 class="text-base sm:text-lg font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
+          {content.sec5Title}
+        </h2>
+        <p>{content.sec5Text}</p>
+      </section>
+
+      <!-- Section 6 -->
+      <section class="space-y-3">
+        <h2 class="text-base sm:text-lg font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
+          {content.sec6Title}
+        </h2>
+        <p>{content.sec6Text}</p>
+      </section>
+
+      <!-- Section 7 -->
+      <section class="space-y-3">
+        <h2 class="text-base sm:text-lg font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
+          {content.sec7Title}
+        </h2>
+        <p>{content.sec7Text}</p>
+      </section>
+
+      <!-- Back Link -->
+      <div class="pt-6 border-t border-[#ebebeb] dark:border-[#262626]">
+        <a href={translatePath('/')} class="text-xs font-semibold text-[#0070f3] hover:underline inline-flex items-center gap-1">
+          ← Back to Graph Paper Generator
         </a>
       </div>
 

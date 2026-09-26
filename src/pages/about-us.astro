@@ -1,40 +1,42 @@
 ---
-// src/pages/about-us.astro - About Graph Paper Printer
+// src/pages/about-us.astro - About Graph Paper Printer (Default English)
 import Layout from '../layouts/Layout.astro';
+import { ABOUT_CONTENT } from '../i18n/legal-content';
 
-const pageTitle = "About Us · Graph Paper Printer | Free 1:1 Vector PDF Engine";
-const pageDesc = "Learn about Graph Paper Printer (graph-paper-printer.com), our mission to provide mathematically accurate 1:1 scale printable graph paper, and our client-side vector engine.";
+const lang = 'en';
+const content = ABOUT_CONTENT.en;
 
 const schema = {
   "@context": "https://schema.org",
   "@type": "AboutPage",
-  "name": "About Graph Paper Printer",
+  "name": content.metaTitle,
   "url": "https://graph-paper-printer.com/about-us",
-  "description": pageDesc,
+  "inLanguage": lang,
+  "description": content.metaDesc,
   "mainEntity": {
     "@type": "Organization",
     "name": "Graph Paper Printer",
     "url": "https://graph-paper-printer.com",
     "logo": "https://graph-paper-printer.com/og-image.svg",
-    "description": "Free high-precision printable graph paper generator and vector PDF engine."
+    "description": content.metaDesc
   }
 };
 ---
 
-<Layout title={pageTitle} description={pageDesc} schemaData={schema}>
+<Layout title={content.metaTitle} description={content.metaDesc} schemaData={schema} lang={lang}>
   
   <!-- Hero Section -->
   <div class="border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#0a0a0a] hero-mesh-bg py-12 px-4 sm:px-6">
     <div class="mx-auto max-w-4xl">
       <div class="inline-flex items-center gap-2 rounded-full border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#171717] px-3 py-1 text-xs font-mono text-[#4d4d4d] dark:text-[#a1a1a1] shadow-xs mb-4">
         <span>📐</span>
-        <span>About Graph Paper Printer</span>
+        <span>{content.badge}</span>
       </div>
       <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">
-        High-Precision Paper, Zero Compromises.
+        {content.heroTitle}
       </h1>
       <p class="text-sm sm:text-base text-[#4d4d4d] dark:text-[#a1a1a1] mt-3 leading-relaxed max-w-2xl">
-        We built <strong>graph-paper-printer.com</strong> to replace outdated, ad-heavy graph paper websites with a fast, modern, mathematically accurate vector generation engine.
+        {content.heroSubtitle}
       </p>
     </div>
   </div>
@@ -46,20 +48,20 @@ const schema = {
       <!-- Mission & Story -->
       <section class="space-y-4">
         <h2 class="text-xl sm:text-2xl font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
-          Our Mission
+          {content.missionTitle}
         </h2>
         <p class="text-xs sm:text-sm text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
-          For years, searching online for <em>"print graph paper free"</em> meant landing on clunky websites built in the early 2000s, overloaded with distracting advertisements, slow load times, and low-resolution raster images that printed with blurry lines and distorted dimensions.
+          {content.missionP1}
         </p>
         <p class="text-xs sm:text-sm text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
-          <strong>Graph Paper Printer</strong> was created with a clear engineering goal: provide a modern, lightning-fast web tool that generates <strong>exact 1:1 physical scale vector PDFs</strong> directly in your browser. Every line, dot, and accent border is calculated dynamically to ensure that when you specify a 5.00 mm square or 1/4" box, it prints out with absolute mathematical precision.
+          {content.missionP2}
         </p>
       </section>
 
       <!-- 4 Core Pillars -->
       <section class="space-y-6">
         <h2 class="text-xl sm:text-2xl font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
-          What Makes Our Platform Different
+          {content.pillarsTitle}
         </h2>
         
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -68,9 +70,9 @@ const schema = {
             <div class="flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#171717] dark:bg-[#ededed] text-white dark:text-[#171717] text-sm mb-3">
               ⚡
             </div>
-            <h3 class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">100% Client-Side Vector Engine</h3>
+            <h3 class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">{content.pillar1Title}</h3>
             <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] mt-1.5 leading-relaxed">
-              Zero backend rendering delays. All vector calculations and PDF generations run instantaneously on your device using Web Standards (SVG and jsPDF), guaranteeing private, zero-lag generation.
+              {content.pillar1Desc}
             </p>
           </div>
 
@@ -78,9 +80,9 @@ const schema = {
             <div class="flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#171717] dark:bg-[#ededed] text-white dark:text-[#171717] text-sm mb-3">
               🎯
             </div>
-            <h3 class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">True 1:1 Physical Scale Calibration</h3>
+            <h3 class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">{content.pillar2Title}</h3>
             <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] mt-1.5 leading-relaxed">
-              Standard graph paper files often suffer from print driver distortion. Our engine formats documents with exact millimeter coordinate matrices, preventing partial boxes and edge cutoff.
+              {content.pillar2Desc}
             </p>
           </div>
 
@@ -88,9 +90,9 @@ const schema = {
             <div class="flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#171717] dark:bg-[#ededed] text-white dark:text-[#171717] text-sm mb-3">
               🎨
             </div>
-            <h3 class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">Dual Line Hierarchy &amp; Opacity</h3>
+            <h3 class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">{content.pillar3Title}</h3>
             <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] mt-1.5 leading-relaxed">
-              Independently adjust the weight and opacity of inside minor lines vs. main accent block lines, allowing your handwriting, sketches, and pencil work to stand out crisply.
+              {content.pillar3Desc}
             </p>
           </div>
 
@@ -98,9 +100,9 @@ const schema = {
             <div class="flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#171717] dark:bg-[#ededed] text-white dark:text-[#171717] text-sm mb-3">
               🛡️
             </div>
-            <h3 class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">100% Free &amp; Clean Downloads</h3>
+            <h3 class="text-sm font-semibold text-[#171717] dark:text-[#ededed]">{content.pillar4Title}</h3>
             <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] mt-1.5 leading-relaxed">
-              No paywalls, no forced account signups, and no required watermarks. Choose our Clean Vector PDF option to export clean, watermark-free sheets suitable for professional submission.
+              {content.pillar4Desc}
             </p>
           </div>
 
@@ -110,33 +112,33 @@ const schema = {
       <!-- Who We Support -->
       <section class="space-y-4">
         <h2 class="text-xl sm:text-2xl font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
-          Who Uses Graph Paper Printer?
+          {content.whoTitle}
         </h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-xs">
           <div class="rounded-[8px] border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212] p-4">
-            <span class="font-semibold text-[#171717] dark:text-[#ededed] block text-sm">🎓 Students &amp; Teachers</span>
-            <span class="text-[#4d4d4d] dark:text-[#a1a1a1] mt-1 block">Print exact quadrille, engineering 5mm, and Cornell notes for classroom homework, physics labs, and exams.</span>
+            <span class="font-semibold text-[#171717] dark:text-[#ededed] block text-sm">{content.who1Title}</span>
+            <span class="text-[#4d4d4d] dark:text-[#a1a1a1] mt-1 block">{content.who1Desc}</span>
           </div>
           <div class="rounded-[8px] border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212] p-4">
-            <span class="font-semibold text-[#171717] dark:text-[#ededed] block text-sm">📐 Engineers &amp; Architects</span>
-            <span class="text-[#4d4d4d] dark:text-[#a1a1a1] mt-1 block">Draft schematics, floor plans, 3D isometric piping diagrams, and multi-decade logarithmic plots.</span>
+            <span class="font-semibold text-[#171717] dark:text-[#ededed] block text-sm">{content.who2Title}</span>
+            <span class="text-[#4d4d4d] dark:text-[#a1a1a1] mt-1 block">{content.who2Desc}</span>
           </div>
           <div class="rounded-[8px] border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212] p-4">
-            <span class="font-semibold text-[#171717] dark:text-[#ededed] block text-sm">🎲 Gamers &amp; Creatives</span>
-            <span class="text-[#4d4d4d] dark:text-[#a1a1a1] mt-1 block">Generate custom hexagonal battlemaps for D&amp;D RPG campaigns, bullet journal dot matrices, and pixel art grids.</span>
+            <span class="font-semibold text-[#171717] dark:text-[#ededed] block text-sm">{content.who3Title}</span>
+            <span class="text-[#4d4d4d] dark:text-[#a1a1a1] mt-1 block">{content.who3Desc}</span>
           </div>
         </div>
       </section>
 
       <!-- Call to Action -->
       <section class="rounded-[16px] border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212] p-8 text-center space-y-4">
-        <h3 class="text-xl font-semibold text-[#171717] dark:text-[#ededed]">Ready to generate your custom graph paper?</h3>
+        <h3 class="text-xl font-semibold text-[#171717] dark:text-[#ededed]">{content.ctaTitle}</h3>
         <p class="text-xs sm:text-sm text-[#4d4d4d] dark:text-[#a1a1a1] max-w-xl mx-auto leading-relaxed">
-          Choose from 7 grid formats, customize line thickness and paper size in real-time, and download your 100% vector PDF in seconds.
+          {content.ctaSubtitle}
         </p>
         <div class="pt-2">
           <a href="/" class="inline-flex items-center gap-2 rounded-full bg-[#171717] dark:bg-white px-6 py-2.5 text-xs font-semibold text-white dark:text-black hover:bg-black dark:hover:bg-[#ededed] shadow-xs transition-all">
-            <span>Open Graph Paper Generator →</span>
+            <span>{content.ctaButton}</span>
           </a>
         </div>
       </section>

@@ -2,7 +2,8 @@
 // src/pages/[lang]/terms-and-conditions.astro - Localized Terms and Conditions
 import Layout from '../../layouts/Layout.astro';
 import { locales, type Lang } from '../../i18n/ui';
-import { useTranslations, useTranslatedPath } from '../../i18n/utils';
+import { useTranslatedPath } from '../../i18n/utils';
+import { TERMS_CONTENT } from '../../i18n/legal-content';
 
 export function getStaticPaths() {
   return locales
@@ -13,115 +14,167 @@ export function getStaticPaths() {
 }
 
 const { lang } = Astro.params as { lang: Lang };
-const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
-
-const titles: Record<Lang, { title: string; desc: string; hero: string }> = {
-  en: {
-    title: "Terms & Conditions · Graph Paper Printer",
-    desc: "Terms and Conditions of use for Graph Paper Printer (graph-paper-printer.com). Free for personal, academic, commercial, and tabletop gaming use.",
-    hero: "Terms and Conditions"
-  },
-  es: {
-    title: "Términos y Condiciones · Graph Paper Printer",
-    desc: "Términos y condiciones de uso de Graph Paper Printer (graph-paper-printer.com). Gratuito para uso personal, académico y comercial.",
-    hero: "Términos y Condiciones"
-  },
-  ja: {
-    title: "利用規約 · Graph Paper Printer",
-    desc: "Graph Paper Printer（graph-paper-printer.com）の利用規約。個人、学術、商用、TRPG等で完全無料でご利用いただけます。",
-    hero: "利用規約"
-  },
-  fr: {
-    title: "Conditions d'Utilisation · Graph Paper Printer",
-    desc: "Conditions d'utilisation de Graph Paper Printer (graph-paper-printer.com). Gratuit pour usage personnel, éducatif et commercial.",
-    hero: "Conditions d'Utilisation"
-  },
-  de: {
-    title: "Nutzungsbedingungen (AGB) · Graph Paper Printer",
-    desc: "Nutzungsbedingungen für Graph Paper Printer (graph-paper-printer.com). Kostenlos für private, schulische und kommerzielle Zwecke.",
-    hero: "Nutzungsbedingungen"
-  },
-  pt: {
-    title: "Termos e Condições · Graph Paper Printer",
-    desc: "Termos e Condições de uso do Graph Paper Printer (graph-paper-printer.com). Grátis para uso pessoal, acadêmico e comercial.",
-    hero: "Termos e Condições"
-  },
-  ko: {
-    title: "이용약관 · Graph Paper Printer",
-    desc: "Graph Paper Printer(graph-paper-printer.com) 서비스 이용약관. 개인, 교육, 상업적 인쇄 모두 무료로 이용 가능합니다.",
-    hero: "이용약관"
-  },
-  it: {
-    title: "Termini e Condizioni · Graph Paper Printer",
-    desc: "Termini e condizioni d'uso di Graph Paper Printer (graph-paper-printer.com). Gratuito per uso personale, accademico e commerciale.",
-    hero: "Termini e Condizioni"
-  }
-};
-
-const meta = titles[lang] || titles.en;
+const content = TERMS_CONTENT[lang] || TERMS_CONTENT.en;
 
 const schema = {
   "@context": "https://schema.org",
   "@type": "WebPage",
-  "name": meta.title,
+  "name": content.metaTitle,
   "url": `https://graph-paper-printer.com/${lang}/terms-and-conditions`,
   "inLanguage": lang,
-  "description": meta.desc
+  "description": content.metaDesc
 };
 ---
 
-<Layout title={meta.title} description={meta.desc} schemaData={schema} lang={lang}>
+<Layout title={content.metaTitle} description={content.metaDesc} schemaData={schema} lang={lang}>
   
   <!-- Hero Section -->
   <div class="border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#0a0a0a] hero-mesh-bg py-12 px-4 sm:px-6">
     <div class="mx-auto max-w-4xl">
       <div class="inline-flex items-center gap-2 rounded-full border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#171717] px-3 py-1 text-xs font-mono text-[#4d4d4d] dark:text-[#a1a1a1] shadow-xs mb-4">
         <span>📜</span>
-        <span>{t('footer.terms')}</span>
+        <span>{content.badge}</span>
       </div>
       <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">
-        {meta.hero}
+        {content.heroTitle}
       </h1>
       <p class="text-sm sm:text-base text-[#4d4d4d] dark:text-[#a1a1a1] mt-3 leading-relaxed max-w-2xl">
-        Clear, straightforward terms granting full rights to generate, print, customize, and freely utilize our printable graph paper templates.
+        {content.heroSubtitle}
       </p>
       <div class="text-xs font-mono text-[#737373] dark:text-[#8f8f8f] mt-4">
-        graph-paper-printer.com
+        {content.lastUpdated}
       </div>
     </div>
   </div>
 
   <!-- Main Content Body -->
   <div class="w-full bg-white dark:bg-[#0a0a0a] py-12 px-4 sm:px-6">
-    <div class="mx-auto max-w-4xl space-y-10 text-xs sm:text-sm text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
+    <div class="mx-auto max-w-4xl space-y-12">
       
-      <section class="space-y-3">
-        <h2 class="text-base font-semibold text-[#171717] dark:text-[#ededed]">1. Free License to Generate & Print</h2>
-        <p>
-          You are granted a worldwide, perpetual, royalty-free license to generate, download, print, and distribute any PDF or physical graph paper created with Graph Paper Printer for personal, educational, research, and commercial purposes.
+      <!-- 1. Agreement to Terms -->
+      <section class="space-y-4">
+        <h2 class="text-xl sm:text-2xl font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
+          {content.sec1Title}
+        </h2>
+        <p class="text-xs sm:text-sm text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
+          {content.sec1Text}
         </p>
       </section>
 
-      <section class="space-y-3">
-        <h2 class="text-base font-semibold text-[#171717] dark:text-[#ededed]">2. No Account or Subscription Required</h2>
-        <p>
-          All generator features, vector exports, high-resolution formats, and clean margin outputs are provided freely without paywalls or forced user registration.
+      <!-- 2. Permitted Use & License -->
+      <section class="space-y-4">
+        <h2 class="text-xl sm:text-2xl font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
+          {content.sec2Title}
+        </h2>
+        <p class="text-xs sm:text-sm text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
+          {content.sec2Lead}
+        </p>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          <div class="p-4 rounded-xl border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212]">
+            <div class="text-sm font-semibold text-[#171717] dark:text-[#ededed] flex items-center gap-2 mb-2">
+              <span class="text-emerald-600 dark:text-emerald-400">✓</span> {content.cardPersonalTitle}
+            </div>
+            <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
+              {content.cardPersonalDesc}
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212]">
+            <div class="text-sm font-semibold text-[#171717] dark:text-[#ededed] flex items-center gap-2 mb-2">
+              <span class="text-emerald-600 dark:text-emerald-400">✓</span> {content.cardCommercialTitle}
+            </div>
+            <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
+              {content.cardCommercialDesc}
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212]">
+            <div class="text-sm font-semibold text-[#171717] dark:text-[#ededed] flex items-center gap-2 mb-2">
+              <span class="text-emerald-600 dark:text-emerald-400">✓</span> {content.cardGamingTitle}
+            </div>
+            <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
+              {content.cardGamingDesc}
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212]">
+            <div class="text-sm font-semibold text-[#171717] dark:text-[#ededed] flex items-center gap-2 mb-2">
+              <span class="text-red-500">✕</span> {content.cardRestrictedTitle}
+            </div>
+            <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
+              {content.cardRestrictedDesc}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Accuracy & Print Calibration -->
+      <section class="space-y-4">
+        <h2 class="text-xl sm:text-2xl font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
+          {content.sec3Title}
+        </h2>
+        <p class="text-xs sm:text-sm text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
+          {content.sec3Text}
+        </p>
+        <div class="p-4 rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50/50 dark:bg-amber-950/20 text-xs sm:text-sm text-amber-900 dark:text-amber-200 leading-relaxed">
+          <strong>{content.calibAlertTitle}</strong> {content.calibAlertText}
+        </div>
+      </section>
+
+      <!-- 4. Intellectual Property -->
+      <section class="space-y-4">
+        <h2 class="text-xl sm:text-2xl font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
+          {content.sec4Title}
+        </h2>
+        <p class="text-xs sm:text-sm text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
+          {content.sec4Text}
         </p>
       </section>
 
-      <section class="space-y-3">
-        <h2 class="text-base font-semibold text-[#171717] dark:text-[#ededed]">3. Disclaimer of Warranty</h2>
-        <p>
-          While our vector generator calculates physical dimensions with mathematical exactness (1 pt = 1/72 in), print fidelity depends on user printer hardware and driver scaling settings.
+      <!-- 5. Disclaimer of Warranties -->
+      <section class="space-y-4">
+        <h2 class="text-xl sm:text-2xl font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
+          {content.sec5Title}
+        </h2>
+        <p class="text-xs sm:text-sm text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
+          {content.sec5Text}
         </p>
       </section>
 
-      <!-- Back to Generator CTA -->
-      <div class="pt-6 border-t border-[#ebebeb] dark:border-[#262626] flex items-center justify-between">
-        <a href={translatePath('/')} class="inline-flex items-center gap-2 rounded-full bg-[#171717] dark:bg-white text-white dark:text-black px-4 py-2 text-xs font-semibold hover:opacity-90 transition-opacity">
-          <span>←</span>
-          <span>{t('footer.generator')}</span>
+      <!-- 6. Limitation of Liability -->
+      <section class="space-y-4">
+        <h2 class="text-xl sm:text-2xl font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
+          {content.sec6Title}
+        </h2>
+        <p class="text-xs sm:text-sm text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
+          {content.sec6Text}
+        </p>
+      </section>
+
+      <!-- 7. Modifications to Terms -->
+      <section class="space-y-4">
+        <h2 class="text-xl sm:text-2xl font-semibold text-[#171717] dark:text-[#ededed] tracking-tight">
+          {content.sec7Title}
+        </h2>
+        <p class="text-xs sm:text-sm text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed">
+          {content.sec7Text}
+        </p>
+      </section>
+
+      <!-- Contact / CTA -->
+      <div class="mt-12 p-6 rounded-2xl border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#121212] flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div>
+          <h3 class="text-base font-semibold text-[#171717] dark:text-[#ededed]">{content.ctaTitle}</h3>
+          <p class="text-xs text-[#4d4d4d] dark:text-[#a1a1a1] mt-1">{content.ctaSubtitle}</p>
+        </div>
+        <a 
+          href={translatePath('/')} 
+          class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 px-5 py-2.5 text-xs sm:text-sm font-medium text-white shadow-md hover:opacity-95 transition-opacity shrink-0"
+        >
+          <span>{content.ctaButton}</span>
+          <span>→</span>
         </a>
       </div>
 
