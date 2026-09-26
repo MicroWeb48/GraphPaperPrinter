@@ -25,28 +25,6 @@ const t = useTranslations(currentLang);
   data-lang={currentLang}
   class="flex-1 flex flex-col lg:flex-row min-h-0 relative"
 >
-  <!-- Mobile Segmented View Switcher (Visible on <1024px) -->
-  <div class="lg:hidden sticky top-14 z-30 w-full border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa]/95 dark:bg-[#0a0a0a]/95 backdrop-blur-md px-3 py-2 flex items-center justify-between shadow-xs">
-    <div class="inline-flex rounded-[8px] bg-[#ebebeb]/80 dark:bg-[#1f1f1f] p-1 border border-[#ebebeb] dark:border-[#2e2e2e] w-full max-w-xs mx-auto text-xs font-medium">
-      <button 
-        id="tab-mobile-preview" 
-        type="button" 
-        class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 rounded-[6px] transition-all bg-white dark:bg-[#121212] text-[#171717] dark:text-white shadow-xs font-semibold cursor-pointer select-none"
-      >
-        <span>📄</span>
-        <span>{t('controls.paperPreview')}</span>
-      </button>
-      <button 
-        id="tab-mobile-controls" 
-        type="button" 
-        class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 rounded-[6px] transition-all text-[#737373] dark:text-[#a1a1a1] hover:text-[#171717] dark:hover:text-white cursor-pointer select-none"
-      >
-        <span>⚙️</span>
-        <span>{t('controls.gridSettings')}</span>
-      </button>
-    </div>
-  </div>
-
   <!-- Controls Sidebar -->
   <Controls lang={currentLang} />
 
@@ -1199,61 +1177,49 @@ const t = useTranslations(currentLang);
   btnTriggerPrint?.addEventListener('click', doPrint);
   btnMobilePrint?.addEventListener('click', doPrint);
 
-  // Mobile View Switcher (Preview vs Controls)
-  const tabMobilePreview = document.getElementById('tab-mobile-preview');
-  const tabMobileControls = document.getElementById('tab-mobile-controls');
-  const controlsSidebar = document.getElementById('controls-sidebar');
+  // Mobile Real-time View & Expand / Collapse Handlers
+  const btnToggleViewerSize = document.getElementById('btn-toggle-viewer-size');
+  const iconViewerExpand = document.getElementById('icon-viewer-expand');
+  const iconViewerCollapse = document.getElementById('icon-viewer-collapse');
   const paperViewerMain = document.getElementById('paper-viewer-main');
-  const btnMobileEditGrid = document.getElementById('btn-mobile-edit-grid');
-  const btnMobileApplyView = document.getElementById('btn-mobile-apply-view');
+  const btnMobileScrollTop = document.getElementById('btn-mobile-scroll-top');
+  const btnMobileDownloadPdfBottom = document.getElementById('btn-mobile-download-pdf-bottom');
+  const btnMobilePrintBottom = document.getElementById('btn-mobile-print-bottom');
 
-  function showMobileTab(tab: 'preview' | 'controls') {
-    if (!controlsSidebar || !paperViewerMain) return;
-    if (tab === 'preview') {
-      controlsSidebar.classList.add('hidden');
-      controlsSidebar.classList.remove('block');
-      paperViewerMain.classList.remove('hidden');
-      paperViewerMain.classList.add('flex');
+  let isViewerExpanded = false;
 
-      tabMobilePreview?.classList.add('bg-white', 'dark:bg-[#121212]', 'text-[#171717]', 'dark:text-white', 'shadow-xs', 'font-semibold');
-      tabMobilePreview?.classList.remove('text-[#737373]', 'dark:text-[#a1a1a1]');
-      tabMobileControls?.classList.remove('bg-white', 'dark:bg-[#121212]', 'text-[#171717]', 'dark:text-white', 'shadow-xs', 'font-semibold');
-      tabMobileControls?.classList.add('text-[#737373]', 'dark:text-[#a1a1a1]');
-
-      setTimeout(() => {
-        if (isFitMode) autoFitPaper();
-      }, 50);
+  btnToggleViewerSize?.addEventListener('click', () => {
+    if (!paperViewerMain) return;
+    isViewerExpanded = !isViewerExpanded;
+    
+    if (isViewerExpanded) {
+      paperViewerMain.classList.remove('h-[38vh]', 'min-h-[240px]', 'max-h-[360px]', 'sm:h-[44vh]', 'sm:min-h-[280px]', 'sm:max-h-[420px]');
+      paperViewerMain.classList.add('h-[68vh]', 'min-h-[380px]', 'max-h-[550px]');
+      iconViewerExpand?.classList.add('hidden');
+      iconViewerCollapse?.classList.remove('hidden');
     } else {
-      controlsSidebar.classList.remove('hidden');
-      controlsSidebar.classList.add('block');
-      paperViewerMain.classList.add('hidden');
-      paperViewerMain.classList.remove('flex');
-
-      tabMobileControls?.classList.add('bg-white', 'dark:bg-[#121212]', 'text-[#171717]', 'dark:text-white', 'shadow-xs', 'font-semibold');
-      tabMobileControls?.classList.remove('text-[#737373]', 'dark:text-[#a1a1a1]');
-      tabMobilePreview?.classList.remove('bg-white', 'dark:bg-[#121212]', 'text-[#171717]', 'dark:text-white', 'shadow-xs', 'font-semibold');
-      tabMobilePreview?.classList.add('text-[#737373]', 'dark:text-[#a1a1a1]');
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      paperViewerMain.classList.remove('h-[68vh]', 'min-h-[380px]', 'max-h-[550px]');
+      paperViewerMain.classList.add('h-[38vh]', 'min-h-[240px]', 'max-h-[360px]', 'sm:h-[44vh]', 'sm:min-h-[280px]', 'sm:max-h-[420px]');
+      iconViewerCollapse?.classList.add('hidden');
+      iconViewerExpand?.classList.remove('hidden');
     }
-  }
 
-  tabMobilePreview?.addEventListener('click', () => showMobileTab('preview'));
-  tabMobileControls?.addEventListener('click', () => showMobileTab('controls'));
-  btnMobileEditGrid?.addEventListener('click', () => showMobileTab('controls'));
-  btnMobileApplyView?.addEventListener('click', () => showMobileTab('preview'));
+    setTimeout(() => {
+      if (isFitMode) autoFitPaper();
+    }, 150);
+  });
+
+  btnMobileScrollTop?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  btnMobileDownloadPdfBottom?.addEventListener('click', () => {
+    doExportPdf({ noWatermark: false });
+  });
+
+  btnMobilePrintBottom?.addEventListener('click', doPrint);
 
   window.addEventListener('resize', () => {
-    if (window.innerWidth >= 1024) {
-      if (controlsSidebar) {
-        controlsSidebar.classList.remove('hidden');
-        controlsSidebar.classList.add('block');
-      }
-      if (paperViewerMain) {
-        paperViewerMain.classList.remove('hidden');
-        paperViewerMain.classList.add('flex');
-      }
-    }
     if (isFitMode) autoFitPaper();
   });
 
