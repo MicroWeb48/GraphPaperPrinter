@@ -1,4 +1,4 @@
-import { ui, defaultLang, showDefaultLang, languages, type Lang } from './ui';
+﻿import { ui, defaultLang, showDefaultLang, languages, type Lang } from './ui';
 import { PRESETS, type PresetItem } from '../lib/presets';
 import { LOCALIZED_PRESETS, SEO_TRANSLATIONS } from './translations';
 
@@ -37,17 +37,21 @@ export function useTranslations(lang: Lang) {
 }
 
 /**
- * Helper to build translated URL paths
+ * Helper to build translated URL paths with consistent trailing slashes
  */
 export function useTranslatedPath(lang: Lang) {
   return function translatePath(path: string, targetLang: Lang = lang): string {
-    const rawPath = stripLangFromPath(path);
-    const normalized = rawPath === '/' ? '' : rawPath.endsWith('/') ? rawPath.slice(0, -1) : rawPath;
+    const [pathWithoutHash, hash] = path.split('#');
+    const hashPart = hash ? `#${hash}` : '';
+
+    const rawPath = stripLangFromPath(pathWithoutHash);
+    const segments = rawPath.split('/').filter(Boolean);
+    const cleanPath = segments.length > 0 ? `/${segments.join('/')}/` : '/';
 
     if (!showDefaultLang && targetLang === defaultLang) {
-      return normalized === '' ? '/' : normalized;
+      return `${cleanPath}${hashPart}`;
     }
-    return `/${targetLang}${normalized === '' ? '' : normalized}`;
+    return cleanPath === '/' ? `/${targetLang}/${hashPart}` : `/${targetLang}${cleanPath}${hashPart}`;
   };
 }
 
@@ -58,12 +62,13 @@ export interface HreflangLink {
 }
 
 /**
- * Generates all canonical and alternate hreflang tags for SEO
+ * Generates all canonical and alternate hreflang tags for SEO with consistent trailing slashes
  */
 export function getHreflangLinks(currentUrl: URL | string, baseUrl: string = "https://graph-paper-printer.com"): HreflangLink[] {
   const pathname = typeof currentUrl === 'string' ? currentUrl : currentUrl.pathname;
-  const rawPath = stripLangFromPath(pathname);
-  const normalized = rawPath === '/' ? '' : rawPath.endsWith('/') ? rawPath.slice(0, -1) : rawPath;
+  const rawPath = stripLangFromPath(pathname.split('#')[0].split('?')[0]);
+  const segments = rawPath.split('/').filter(Boolean);
+  const cleanPath = segments.length > 0 ? `/${segments.join('/')}/` : '/';
 
   const links: HreflangLink[] = [];
 
@@ -71,16 +76,16 @@ export function getHreflangLinks(currentUrl: URL | string, baseUrl: string = "ht
   links.push({
     lang: 'x-default',
     hreflang: 'x-default',
-    href: `${baseUrl}${normalized === '' ? '/' : normalized}`
+    href: `${baseUrl}${cleanPath}`
   });
 
   // Each supported language
   for (const lang of Object.keys(languages) as Lang[]) {
     let href = '';
     if (lang === defaultLang) {
-      href = `${baseUrl}${normalized === '' ? '/' : normalized}`;
+      href = `${baseUrl}${cleanPath}`;
     } else {
-      href = `${baseUrl}/${lang}${normalized === '' ? '/' : normalized}`;
+      href = cleanPath === '/' ? `${baseUrl}/${lang}/` : `${baseUrl}/${lang}${cleanPath}`;
     }
 
     links.push({

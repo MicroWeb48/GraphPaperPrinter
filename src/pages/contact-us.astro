@@ -2,15 +2,17 @@
 // src/pages/contact-us.astro - Contact Graph Paper Printer (Default English)
 import Layout from '../layouts/Layout.astro';
 import { CONTACT_CONTENT } from '../i18n/legal-content';
+import { useTranslatedPath } from '../i18n/utils';
 
 const lang = 'en';
 const content = CONTACT_CONTENT.en;
+const translatePath = useTranslatedPath(lang);
 
 const schema = {
   "@context": "https://schema.org",
   "@type": "ContactPage",
   "name": content.metaTitle,
-  "url": "https://graph-paper-printer.com/contact-us",
+  "url": "https://graph-paper-printer.com/contact-us/",
   "inLanguage": lang,
   "description": content.metaDesc,
   "mainEntity": {
@@ -172,7 +174,7 @@ const schema = {
             <ul class="space-y-2 text-xs text-[#4d4d4d] dark:text-[#a1a1a1]">
               {content.quickHelpLinks.map(link => (
                 <li>
-                  <a href={link.url} class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors flex items-center gap-1.5">
+                  <a href={translatePath(link.url)} class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors flex items-center gap-1.5">
                     <span>•</span> {link.label}
                   </a>
                 </li>

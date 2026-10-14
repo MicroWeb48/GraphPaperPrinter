@@ -973,7 +973,7 @@ const t = useTranslations(currentLang);
 
     if (updateHistory) {
       const prefix = currentLang === 'en' ? '' : `/${currentLang}`;
-      const newUrl = slug ? `${prefix}/grid/${slug}` : (prefix || '/');
+      const newUrl = slug ? `${prefix}/grid/${slug}/` : (prefix ? `${prefix}/` : '/');
       if (window.location.pathname !== newUrl) {
         window.history.pushState({ slug }, '', newUrl);
       }

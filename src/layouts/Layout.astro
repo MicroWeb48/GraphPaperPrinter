@@ -31,7 +31,8 @@ const pageTitle = title || locSeo.title;
 const pageDescription = description || locSeo.description;
 const pageKeywords = locSeo.keywords;
 
-const canonicalUrl = new URL(Astro.url.pathname, "https://graph-paper-printer.com").href;
+const canonicalPath = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const canonicalUrl = new URL(canonicalPath, "https://graph-paper-printer.com").href;
 const hreflangLinks = getHreflangLinks(Astro.url, "https://graph-paper-printer.com");
 const ogImageUrl = "https://graph-paper-printer.com/og-image.svg";
 
@@ -42,7 +43,7 @@ const defaultSchema = {
       "@type": "WebApplication",
       "@id": "https://graph-paper-printer.com/#webapp",
       "name": "Graph Paper Printer",
-      "url": "https://graph-paper-printer.com",
+      "url": "https://graph-paper-printer.com/",
       "description": "Free online graph paper printer and vector PDF generator with exact 1:1 physical scale precision for US Letter, A4, and large formats.",
       "inLanguage": currentLang,
       "applicationCategory": "DesignApplication, UtilitiesApplication, EducationalApplication",
@@ -100,7 +101,7 @@ const defaultSchema = {
           "name": "Is graph paper A4?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Graph paper comes in multiple standard sheet sizes. A4 (210 × 297 mm) is the international standard, while US Letter (8.5 × 11 inches) is standard in North America. Graph Paper Printer supports A4, US Letter, US Legal (8.5 × 14 in), Tabloid (11 × 17 in), A3 (297 × 420 mm), and A5 (148 × 210 mm) in both portrait and landscape orientations."
+            "text": "Graph paper comes in multiple standard sheet sizes. A4 (210 Ã— 297 mm) is the international standard, while US Letter (8.5 Ã— 11 inches) is standard in North America. Graph Paper Printer supports A4, US Letter, US Legal (8.5 Ã— 14 in), Tabloid (11 Ã— 17 in), A3 (297 Ã— 420 mm), and A5 (148 Ã— 210 mm) in both portrait and landscape orientations."
           }
         },
         {
@@ -108,7 +109,7 @@ const defaultSchema = {
           "name": "What are the different types of graph paper?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The main types of graph paper include: Cartesian Quad Grid (standard squares like 5mm or 1/4\"), Engineering / Millimeter Grid (10 squares per inch with major accent lines), Dot Grid (matrix for bullet journaling), Isometric 3D Grid (30°/60° equilateral triangles for 3D sketching), Hexagonal Grid (honeycomb tiles for gaming and organic chemistry), Polar Coordinate Paper (concentric rings and radial angles), Logarithmic Paper (semi-log and log-log for exponential curves), and Cornell Note-Taking Paper."
+            "text": "The main types of graph paper include: Cartesian Quad Grid (standard squares like 5mm or 1/4\"), Engineering / Millimeter Grid (10 squares per inch with major accent lines), Dot Grid (matrix for bullet journaling), Isometric 3D Grid (30Â°/60Â° equilateral triangles for 3D sketching), Hexagonal Grid (honeycomb tiles for gaming and organic chemistry), Polar Coordinate Paper (concentric rings and radial angles), Logarithmic Paper (semi-log and log-log for exponential curves), and Cornell Note-Taking Paper."
           }
         },
         {
@@ -140,7 +141,7 @@ const defaultSchema = {
           "name": "What is isometric graph used for?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Isometric graph paper uses a grid of 60° equilateral triangles (with 30° angles to the horizontal) to draw three-dimensional objects without perspective distortion. It is used for mechanical drafting, 3D architectural sketches, piping diagrams, interior planning, and isometric video game level design."
+            "text": "Isometric graph paper uses a grid of 60Â° equilateral triangles (with 30Â° angles to the horizontal) to draw three-dimensional objects without perspective distortion. It is used for mechanical drafting, 3D architectural sketches, piping diagrams, interior planning, and isometric video game level design."
           }
         },
         {
@@ -265,3 +266,4 @@ const defaultSchema = {
     </div>
   </body>
 </html>
+

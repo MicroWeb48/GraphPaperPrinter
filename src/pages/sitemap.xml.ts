@@ -1,4 +1,4 @@
-// src/pages/sitemap.xml.ts - Dynamic Multi-Language XML Sitemap with Full Hreflang Alternates & XSL Styling
+﻿// src/pages/sitemap.xml.ts - Dynamic Multi-Language XML Sitemap with Full Hreflang Alternates & XSL Styling
 import type { APIRoute } from 'astro';
 import { locales, defaultLang, type Lang } from '../i18n/ui';
 import { PRESETS } from '../lib/presets';
@@ -19,10 +19,11 @@ const CORE_PATHS = [
 ];
 
 function getUrl(path: string, lang: Lang): string {
+  const cleanPath = path.replace(/^\/+|\/+$/g, '');
   if (lang === defaultLang) {
-    return path ? `${SITE_URL}/${path}` : `${SITE_URL}/`;
+    return cleanPath ? `${SITE_URL}/${cleanPath}/` : `${SITE_URL}/`;
   }
-  return path ? `${SITE_URL}/${lang}/${path}` : `${SITE_URL}/${lang}/`;
+  return cleanPath ? `${SITE_URL}/${lang}/${cleanPath}/` : `${SITE_URL}/${lang}/`;
 }
 
 export const GET: APIRoute = async () => {

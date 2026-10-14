@@ -1,10 +1,11 @@
-// @ts-check
+﻿// @ts-check
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
   site: 'https://graph-paper-printer.com',
+  trailingSlash: 'always',
   i18n: {
     defaultLocale: 'en',
     locales: ['en', 'es', 'ja', 'fr', 'de', 'pt', 'ko', 'it'],
@@ -17,4 +18,3 @@ export default defineConfig({
     plugins: [tailwindcss()]
   }
 });
-

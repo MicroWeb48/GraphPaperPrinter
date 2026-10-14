@@ -990,9 +990,9 @@ export const CONTACT_CONTENT: Record<Lang, ContactContent> = {
     quickHelpTitle: "💡 Quick Help Links",
     quickHelpLinks: [
       { label: "Frequently Asked Questions (FAQ)", url: "/#faq-section" },
-      { label: "About Our 1:1 Vector Engine", url: "/about-us" },
-      { label: "Free Licensing & Permitted Use", url: "/terms-and-conditions" },
-      { label: "Privacy & Client-Side Execution", url: "/privacy-policy" }
+      { label: "About Our 1:1 Vector Engine", url: "/about-us/" },
+      { label: "Free Licensing & Permitted Use", url: "/terms-and-conditions/" },
+      { label: "Privacy & Client-Side Execution", url: "/privacy-policy/" }
     ],
     printTipTitle: "Quick Print Tip",
     printTipDesc: "If your printed grid squares measure smaller than specified, always ensure \"Scale: 100%\" or \"Actual Size\" is selected in your browser or PDF viewer printing window."
@@ -1026,9 +1026,9 @@ export const CONTACT_CONTENT: Record<Lang, ContactContent> = {
     quickHelpTitle: "💡 Enlaces de Ayuda Rápida",
     quickHelpLinks: [
       { label: "Preguntas Frecuentes (FAQ)", url: "/#faq-section" },
-      { label: "Sobre Nuestro Motor Vectorial 1:1", url: "/about-us" },
-      { label: "Licencia Gratuita y Uso Permitido", url: "/terms-and-conditions" },
-      { label: "Privacidad y Procesamiento Local", url: "/privacy-policy" }
+      { label: "Sobre Nuestro Motor Vectorial 1:1", url: "/about-us/" },
+      { label: "Licencia Gratuita y Uso Permitido", url: "/terms-and-conditions/" },
+      { label: "Privacidad y Procesamiento Local", url: "/privacy-policy/" }
     ],
     printTipTitle: "Consejo Rápido de Impresión",
     printTipDesc: "Si los cuadros impresos miden menos de lo esperado, asegúrate de seleccionar \"Escala: 100%\" o \"Tamaño Real\" en la ventana de impresión de tu navegador o lector PDF."
@@ -1062,9 +1062,9 @@ export const CONTACT_CONTENT: Record<Lang, ContactContent> = {
     quickHelpTitle: "💡 クイックヘルプリンク",
     quickHelpLinks: [
       { label: "よくあるご質問（FAQ）", url: "/#faq-section" },
-      { label: "1:1ベクター生成エンジンについて", url: "/about-us" },
-      { label: "無料ライセンスと利用規約", url: "/terms-and-conditions" },
-      { label: "プライバシーポリシー", url: "/privacy-policy" }
+      { label: "1:1ベクター生成エンジンについて", url: "/about-us/" },
+      { label: "無料ライセンスと利用規約", url: "/terms-and-conditions/" },
+      { label: "プライバシーポリシー", url: "/privacy-policy/" }
     ],
     printTipTitle: "印刷のワンポイントアドバイス",
     printTipDesc: "印刷したマス目の寸法が合わない場合は、印刷設定で必ず「拡大/縮小: 100%」または「実際のサイズ」を選択してください。"
@@ -1098,9 +1098,9 @@ export const CONTACT_CONTENT: Record<Lang, ContactContent> = {
     quickHelpTitle: "💡 Liens Utiles",
     quickHelpLinks: [
       { label: "Foire Aux Questions (FAQ)", url: "/#faq-section" },
-      { label: "À Propos de Notre Moteur 1:1", url: "/about-us" },
-      { label: "Licence Gratuite & Conditions", url: "/terms-and-conditions" },
-      { label: "Confidentialité & Données", url: "/privacy-policy" }
+      { label: "À Propos de Notre Moteur 1:1", url: "/about-us/" },
+      { label: "Licence Gratuite & Conditions", url: "/terms-and-conditions/" },
+      { label: "Confidentialité & Données", url: "/privacy-policy/" }
     ],
     printTipTitle: "Astuce d'Impression",
     printTipDesc: "Si les carreaux imprimés sont trop petits, vérifiez que l'option \"Échelle 100%\" est bien sélectionnée."
@@ -1134,9 +1134,9 @@ export const CONTACT_CONTENT: Record<Lang, ContactContent> = {
     quickHelpTitle: "💡 Schnelle Hilfe",
     quickHelpLinks: [
       { label: "Häufig gestellte Fragen (FAQ)", url: "/#faq-section" },
-      { label: "Über unsere 1:1 Vektor-Engine", url: "/about-us" },
-      { label: "Kostenlose Lizenz & Nutzungsrechte", url: "/terms-and-conditions" },
-      { label: "Datenschutz & Lokale Verarbeitung", url: "/privacy-policy" }
+      { label: "Über unsere 1:1 Vektor-Engine", url: "/about-us/" },
+      { label: "Kostenlose Lizenz & Nutzungsrechte", url: "/terms-and-conditions/" },
+      { label: "Datenschutz & Lokale Verarbeitung", url: "/privacy-policy/" }
     ],
     printTipTitle: "Drucktipp",
     printTipDesc: "Aktivieren Sie im Druckdialog immer \"Skalierung 100%\" bzw. \"Tatsächliche Größe\", damit die Kästchen maße exakt stimmen."
@@ -1170,9 +1170,9 @@ export const CONTACT_CONTENT: Record<Lang, ContactContent> = {
     quickHelpTitle: "💡 Links Úteis",
     quickHelpLinks: [
       { label: "Perguntas Frequentes (FAQ)", url: "/#faq-section" },
-      { label: "Sobre o Nosso Motor Vetorial 1:1", url: "/about-us" },
-      { label: "Licença Grátis e Termos de Uso", url: "/terms-and-conditions" },
-      { label: "Privacidade e Segurança", url: "/privacy-policy" }
+      { label: "Sobre o Nosso Motor Vetorial 1:1", url: "/about-us/" },
+      { label: "Licença Grátis e Termos de Uso", url: "/terms-and-conditions/" },
+      { label: "Privacidade e Segurança", url: "/privacy-policy/" }
     ],
     printTipTitle: "Dica de Impressão",
     printTipDesc: "Para precisão milimétrica exata, marque \"Escala: 100%\" ou \"Tamanho Real\" no seu navegador."
@@ -1206,9 +1206,9 @@ export const CONTACT_CONTENT: Record<Lang, ContactContent> = {
     quickHelpTitle: "💡 빠른 도움말 링크",
     quickHelpLinks: [
       { label: "자주 묻는 질문 (FAQ)", url: "/#faq-section" },
-      { label: "1:1 벡터 엔진 소개", url: "/about-us" },
-      { label: "무료 라이선스 및 이용약관", url: "/terms-and-conditions" },
-      { label: "개인정보처리방침", url: "/privacy-policy" }
+      { label: "1:1 벡터 엔진 소개", url: "/about-us/" },
+      { label: "무료 라이선스 및 이용약관", url: "/terms-and-conditions/" },
+      { label: "개인정보처리방침", url: "/privacy-policy/" }
     ],
     printTipTitle: "인쇄 팁",
     printTipDesc: "인쇄 시 배율을 반드시 \"100%\" 또는 \"실제 크기\"로 설정해야 자로 잰 것과 정확히 일치합니다."
@@ -1242,9 +1242,9 @@ export const CONTACT_CONTENT: Record<Lang, ContactContent> = {
     quickHelpTitle: "💡 Link Utili",
     quickHelpLinks: [
       { label: "Domande Frequenti (FAQ)", url: "/#faq-section" },
-      { label: "Informazioni sul Motore 1:1", url: "/about-us" },
-      { label: "Licenza Gratuita & Termini", url: "/terms-and-conditions" },
-      { label: "Informativa sulla Privacy", url: "/privacy-policy" }
+      { label: "Informazioni sul Motore 1:1", url: "/about-us/" },
+      { label: "Licenza Gratuita & Termini", url: "/terms-and-conditions/" },
+      { label: "Informativa sulla Privacy", url: "/privacy-policy/" }
     ],
     printTipTitle: "Consiglio di Stampa",
     printTipDesc: "Verifica sempre che la scala di stampa sia impostata su \"100%\" o \"Dimensioni effettive\"."
