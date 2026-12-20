@@ -6,6 +6,7 @@ import GeneratorApp from '../../components/GeneratorApp.astro';
 import QuickStartSteps from '../../components/QuickStartSteps.astro';
 import PresetGuide from '../../components/PresetGuide.astro';
 import { PRESETS, type PresetItem } from '../../lib/presets';
+import { getPresetGuideDetail } from '../../lib/preset-guides';
 import { getLocalizedPreset, useTranslations } from '../../i18n/utils';
 
 export function getStaticPaths() {
@@ -24,22 +25,55 @@ const lang = 'en';
 const t = useTranslations(lang);
 const locPreset = getLocalizedPreset(preset.slug, lang) || preset;
 
-const pageTitle = `Print ${locPreset.name} Free · Printable Graph Paper PDF Template`;
+const pageTitle = `${locPreset.name} PDF — Free Printable (A4 & Letter)`;
 const pageDesc = `Print ${locPreset.name} free online at exact 1:1 physical scale. Customize spacing, dual line weights, and paper size, then export clean printable graph paper PDF templates instantly.`;
+const guideDetails = getPresetGuideDetail(preset.slug);
 
 const schema = {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": `${locPreset.name} Generator`,
-  "url": `https://graph-paper-printer.com/grid/${preset.slug}/`,
-  "description": pageDesc,
-  "applicationCategory": "DesignApplication, UtilitiesApplication",
-  "operatingSystem": "All",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD"
-  }
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": `${locPreset.name} Generator`,
+      "url": `https://graph-paper-printer.com/grid/${preset.slug}/`,
+      "description": pageDesc,
+      "applicationCategory": "DesignApplication, UtilitiesApplication",
+      "operatingSystem": "All",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://graph-paper-printer.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": locPreset.name,
+          "item": `https://graph-paper-printer.com/grid/${preset.slug}/`
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": guideDetails.faqs.map(faq => ({
+        "@type": "Question",
+        "name": faq.q,
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": faq.a
+        }
+      }))
+    }
+  ]
 };
 ---
 
@@ -49,6 +83,11 @@ const schema = {
   <div class="no-print border-b border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#0a0a0a] hero-mesh-bg py-8 px-4 sm:px-6">
     <div class="mx-auto max-w-7xl flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
+        <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-[11px] font-mono text-[#8f8f8f] dark:text-[#737373] mb-2.5">
+          <a href="/" class="hover:text-[#171717] dark:hover:text-[#ededed] transition-colors">Home</a>
+          <span>/</span>
+          <span class="text-[#171717] dark:text-[#ededed]">{locPreset.name}</span>
+        </nav>
         <div class="inline-flex items-center gap-2 rounded-full border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#171717] px-3 py-1 text-xs font-mono text-[#4d4d4d] dark:text-[#a1a1a1] shadow-xs mb-3">
           <span id="hero-badge-icon" class="text-sm">{preset.icon}</span>
           <span id="hero-badge-name" class="font-semibold text-[#171717] dark:text-[#ededed]">{locPreset.name}</span>

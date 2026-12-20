@@ -1,7 +1,8 @@
 ---
 // SeoContent.astro - In-Depth On-Page SEO Knowledge Base (800-1200 words)
-import { getLangFromUrl, useTranslatedPath } from '../i18n/utils';
+import { getLangFromUrl, useTranslatedPath, getLocalizedPreset } from '../i18n/utils';
 import { SEO_ARTICLES } from '../i18n/seo-content';
+import { PRESETS } from '../lib/presets';
 import type { Lang } from '../i18n/ui';
 
 interface Props {
@@ -117,6 +118,30 @@ const translatePath = useTranslatedPath(currentLang);
           </a>
         </div>
 
+      </div>
+    </div>
+
+    <!-- All Printable Grid Templates Directory -->
+    <div class="rounded-[16px] border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#121212] p-6 sm:p-8 shadow-xs">
+      <h3 class="text-base font-semibold text-[#171717] dark:text-[#ededed] tracking-tight mb-4">
+        All Printable Graph Paper &amp; Grid Templates
+      </h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {PRESETS.map(preset => {
+          const loc = getLocalizedPreset(preset.slug, currentLang) || preset;
+          return (
+            <a
+              href={translatePath(`/grid/${preset.slug}`)}
+              class="rounded-[10px] border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#171717] p-3.5 hover:border-[#171717] dark:hover:border-[#ededed] transition-colors flex items-start gap-2.5"
+            >
+              <span class="text-sm shrink-0 mt-0.5">{preset.icon}</span>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-[#171717] dark:text-[#ededed] truncate">{loc.name}</div>
+                <p class="text-[11px] text-[#4d4d4d] dark:text-[#a1a1a1] line-clamp-1 mt-0.5">{loc.tagline}</p>
+              </div>
+            </a>
+          );
+        })}
       </div>
     </div>
 

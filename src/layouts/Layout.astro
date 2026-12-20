@@ -29,12 +29,11 @@ const locSeo = getLocalizedSeo(currentLang);
 
 const pageTitle = title || locSeo.title;
 const pageDescription = description || locSeo.description;
-const pageKeywords = locSeo.keywords;
 
 const canonicalPath = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
 const canonicalUrl = new URL(canonicalPath, "https://graph-paper-printer.com").href;
 const hreflangLinks = getHreflangLinks(Astro.url, "https://graph-paper-printer.com");
-const ogImageUrl = "https://graph-paper-printer.com/og-image.svg";
+const ogImageUrl = "https://graph-paper-printer.com/og-image.png";
 
 const defaultSchema = {
   "@context": "https://schema.org",
@@ -203,7 +202,6 @@ const defaultSchema = {
     <title>{pageTitle}</title>
     <meta name="title" content={pageTitle} />
     <meta name="description" content={pageDescription} />
-    <meta name="keywords" content={pageKeywords} />
     {noindex ? (
       <meta name="robots" content="noindex, nofollow" />
     ) : (
@@ -222,7 +220,7 @@ const defaultSchema = {
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:type" content="image/svg+xml" />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:alt" content="Graph Paper Printer - Print Graph Paper Free Online (100% 1:1 Vector PDF)" />
 
     <!-- Twitter Card -->
