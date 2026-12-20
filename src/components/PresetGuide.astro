@@ -160,6 +160,66 @@ const GUIDE_DETAILS: Record<string, {
       }
     ],
     related: ['5mm-graph-paper', 'quarter-inch-quad', 'logarithmic-graph-paper']
+  },
+  '1cm-graph-paper': {
+    calibration: 'Measure across 5 consecutive squares with a metric ruler: 5 squares must equal exactly 50.0 mm (5.0 cm).',
+    proTip: 'On A4 (210 × 297 mm) with 10 mm margins, 1cm graph paper produces a clean 19 × 27 grid of exact 1cm × 1cm squares with zero partial cells.',
+    faqs: [
+      {
+        q: 'How big is 1cm graph paper in inches?',
+        a: '1 cm (10 mm) equals approximately 0.394 inches, making it noticeably larger than 1/4-inch (6.35 mm) quad paper.'
+      },
+      {
+        q: 'What is 1cm graph paper commonly used for?',
+        a: 'Elementary math (area and perimeter), floor plan sketching (1 cm = 1 m scale), quilting blocks, and large pixel art.'
+      }
+    ],
+    related: ['5mm-graph-paper', '1-inch-graph-paper', 'quarter-inch-quad']
+  },
+  '1-inch-graph-paper': {
+    calibration: 'Place an imperial ruler across any single square after printing at 100% scale: each square must measure exactly 1.00 inch (25.4 mm) wide and tall.',
+    proTip: 'Switch Paper Size to Tabloid (11 × 17 in) for large D&D battlemap sheets, or use US Letter (8.5 × 11 in) with 0.5-inch margins for an exact 7 × 10 grid.',
+    faqs: [
+      {
+        q: 'Is 1-inch graph paper standard for D&D battlemaps?',
+        a: 'Yes—1 inch equals 5 feet in Dungeons & Dragons and Pathfinder, matching standard 28mm miniature bases.'
+      },
+      {
+        q: 'How many 1-inch squares fit on US Letter paper?',
+        a: 'With 0.5-inch margins on US Letter (8.5 × 11 in), you get 7 × 10 full 1-inch squares (70 squares total).'
+      }
+    ],
+    related: ['hexagonal-gaming-grid', '1cm-graph-paper', 'quarter-inch-quad']
+  },
+  '2mm-millimeter-paper': {
+    calibration: 'Measure across one 5-square major block (5 × 2 mm): it should measure exactly 10.0 mm (1.0 cm) on a metric ruler.',
+    proTip: 'Use a laser printer or high-DPI inkjet setting (600 DPI+) so the fine 0.25 pt minor lines print cleanly without breaking up.',
+    faqs: [
+      {
+        q: 'Why choose 2mm graph paper instead of 1mm?',
+        a: '2mm spacing gives 2.5× higher resolution than 5mm paper while remaining much easier on the eyes than dense 1mm grids.'
+      },
+      {
+        q: 'How many 2mm squares fit inside each major block?',
+        a: 'Each major 1 cm block contains a 5 × 5 grid of 2mm squares (25 squares per cm²).'
+      }
+    ],
+    related: ['1mm-millimeter-paper', '5mm-graph-paper', 'tenth-inch-engineering']
+  },
+  '1mm-millimeter-paper': {
+    calibration: 'Measure across 10 consecutive 1mm squares (one major block): it must equal exactly 10.0 mm (1.0 cm) on a metric ruler.',
+    proTip: 'Keep line color in classic Cyan (#0284c7) or Engineering Green (#15803d) at 40–45% opacity so pencil and ink plots remain clearly visible over the dense 1mm grid.',
+    faqs: [
+      {
+        q: 'What is 1mm millimeter paper used for?',
+        a: 'Ultra-precise scientific curve plotting, mechanical and electronics drafting, optics diagrams, and exact 1:10 or 1:100 scale drawings.'
+      },
+      {
+        q: 'Will 1mm grid lines blur when printed?',
+        a: 'Because Graph Paper Printer exports pure vector PDFs (not raster PNGs), lines stay razor-sharp at your printer’s native resolution when printed at 100% scale.'
+      }
+    ],
+    related: ['2mm-millimeter-paper', '5mm-graph-paper', 'tenth-inch-engineering']
   }
 };
 

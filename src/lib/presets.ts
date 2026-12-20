@@ -275,6 +275,122 @@ export const PRESETS: PresetItem[] = [
       majorLineOpacity: 0.95,
       marginMm: 10
     }
+  },
+  {
+    slug: '1cm-graph-paper',
+    name: '1cm Graph Paper (10mm Grid)',
+    shortName: '1cm Grid',
+    tagline: 'Large 1cm (10mm) square grid with 5cm major accents for math, crafts, and floor plans.',
+    icon: '📏',
+    category: 'math',
+    description: 'Clean 1cm (10mm) metric graph paper—also known as 10mm grid paper. Ideal for elementary and middle school math, area/perimeter exercises, quilting patterns, pixel art, and quick architectural room sketches.',
+    features: [
+      'Exact 10.0 mm (1.0 cm) square grid cells',
+      'Major 5cm (50mm) accent lines every 5th square',
+      'High-legibility slate or blueprint line styling',
+      'Fits A4, US Letter, and A3 sheets cleanly'
+    ],
+    useCases: ['Elementary & Middle School Math', 'Area & Perimeter Worksheets', 'Room & Furniture Floor Plans', 'Quilting & Pixel Art Patterns'],
+    config: {
+      gridType: 'square',
+      spacingMm: 10,
+      unit: 'mm',
+      lineColor: '#334155',
+      lineThicknessPt: 0.45,
+      lineOpacity: 0.65,
+      majorLineThicknessPt: 0.90,
+      majorLineOpacity: 0.95,
+      majorLineFrequency: 5,
+      majorLineMultiplier: 2.0,
+      marginMm: 10
+    }
+  },
+  {
+    slug: '1-inch-graph-paper',
+    name: '1 Inch Graph Paper (1x1 Grid)',
+    shortName: '1" Grid',
+    tagline: 'Full 1-inch (25.4mm) square grid for D&D battlemaps, classroom math, and templates.',
+    icon: '🗺️',
+    category: 'gaming',
+    description: 'Large-format 1-inch square graph paper (1 square per inch / 25.4mm). The standard scale for 28mm Dungeons & Dragons and Pathfinder tabletop battlemaps, as well as early-grade math, woodworking templates, and craft patterns.',
+    features: [
+      'Exact 1.00 inch (25.4 mm) square grid boxes',
+      'Matches standard 28mm RPG miniature bases',
+      'Clean 0.5-inch (12.7mm) print-safe margins',
+      'Works on US Letter, Legal, and Tabloid 11x17'
+    ],
+    useCases: ['D&D & Pathfinder 1" Battlemaps', 'Kindergarten & Grade School Math', 'Woodworking & Sewing Templates', 'Board Game Prototyping'],
+    config: {
+      gridType: 'square',
+      spacingMm: 25.4,
+      unit: 'in',
+      lineColor: '#475569',
+      lineThicknessPt: 0.50,
+      lineOpacity: 0.65,
+      majorLineThicknessPt: 0.90,
+      majorLineOpacity: 0.95,
+      majorLineFrequency: 4,
+      majorLineMultiplier: 1.8,
+      marginMm: 12.7
+    }
+  },
+  {
+    slug: '2mm-millimeter-paper',
+    name: '2mm Millimeter Graph Paper',
+    shortName: '2mm Grid',
+    tagline: 'Fine 2mm metric grid with 1cm (10mm) major lines for detailed scientific plotting.',
+    icon: '🔬',
+    category: 'engineering',
+    description: 'Precision 2mm metric graph paper with bold 10mm (1cm) major grid lines every 5 squares. Balances high plotting resolution with visual clarity for physics lab curves, chemistry titration graphs, and fine mechanical sketches.',
+    features: [
+      'Exact 2.0 mm minor square divisions',
+      'Major 1.0 cm (10 mm) accent lines every 5 squares',
+      'Subtle minor line weight (0.25 pt) prevents visual clutter',
+      '100% vector PDF for crisp fine-line printing'
+    ],
+    useCases: ['Physics & Chemistry Lab Graphs', 'Fine Mechanical Drafting', 'Beadwork & Cross-Stitch Charts', 'High-Resolution Data Plotting'],
+    config: {
+      gridType: 'square',
+      spacingMm: 2,
+      unit: 'mm',
+      lineColor: '#15803d',
+      lineThicknessPt: 0.25,
+      lineOpacity: 0.50,
+      majorLineThicknessPt: 0.70,
+      majorLineOpacity: 0.90,
+      majorLineFrequency: 5,
+      majorLineMultiplier: 2.5,
+      marginMm: 10
+    }
+  },
+  {
+    slug: '1mm-millimeter-paper',
+    name: '1mm Millimeter Graph Paper',
+    shortName: '1mm Paper',
+    tagline: 'Ultra-fine 1mm millimeter paper with 10mm major lines for precision engineering.',
+    icon: '📐',
+    category: 'engineering',
+    description: 'Classic 1mm millimeter paper (papier millimétré / Millimeterpapier) with accentuated 10mm (1cm) major lines every 10 squares. Built for ultra-precise curve plotting, technical drafting, and scientific measurement.',
+    features: [
+      'True 1.0 mm micro grid resolution',
+      'Major 1.0 cm (10 mm) accent lines every 10 squares',
+      'Featherlight 0.20 pt minor lines for clean readability',
+      'Calibrated 1:1 vector PDF export'
+    ],
+    useCases: ['Precision Engineering & Drafting', 'Scientific Curve Plotting', 'Optics & Electronics Diagrams', 'Scale Model Blueprints'],
+    config: {
+      gridType: 'square',
+      spacingMm: 1,
+      unit: 'mm',
+      lineColor: '#0284c7',
+      lineThicknessPt: 0.20,
+      lineOpacity: 0.45,
+      majorLineThicknessPt: 0.70,
+      majorLineOpacity: 0.90,
+      majorLineFrequency: 10,
+      majorLineMultiplier: 3.0,
+      marginMm: 10
+    }
   }
 ];
 
