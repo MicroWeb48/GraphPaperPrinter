@@ -1,7 +1,7 @@
 ---
 import { PRESETS } from '../lib/presets';
 import { type Lang } from '../i18n/ui';
-import { getLangFromUrl, useTranslations, getLocalizedPreset } from '../i18n/utils';
+import { getLangFromUrl, useTranslations, useTranslatedPath, getLocalizedPreset } from '../i18n/utils';
 
 interface Props {
   activeSlug?: string;
@@ -11,6 +11,7 @@ interface Props {
 const { activeSlug, lang } = Astro.props;
 const currentLang = lang || getLangFromUrl(Astro.url);
 const t = useTranslations(currentLang);
+const translatePath = useTranslatedPath(currentLang);
 ---
 
 <div class="w-full border-b border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#121212] py-2 px-3 sm:px-6 transition-colors">
@@ -22,8 +23,8 @@ const t = useTranslations(currentLang);
         const isActive = activeSlug === preset.slug;
         const loc = getLocalizedPreset(preset.slug, currentLang);
         return (
-          <button
-            type="button"
+          <a
+            href={translatePath(`/grid/${preset.slug}`)}
             data-preset-slug={preset.slug}
             class:list={[
               "preset-btn inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-all cursor-pointer select-none shrink-0 whitespace-nowrap",
@@ -35,7 +36,7 @@ const t = useTranslations(currentLang);
           >
             <span class="text-xs">{preset.icon}</span>
             <span class="whitespace-nowrap">{loc?.shortName || preset.shortName}</span>
-          </button>
+          </a>
         );
       })}
     </div>
