@@ -1,19 +1,21 @@
-﻿// src/pages/sitemap.xml.ts - Dynamic Multi-Language XML Sitemap with Full Hreflang Alternates & XSL Styling
+// src/pages/sitemap.xml.ts - Dynamic Multi-Language XML Sitemap with Full Hreflang Alternates & XSL Styling
 import type { APIRoute } from 'astro';
 import { locales, defaultLang, type Lang } from '../i18n/ui';
 import { PRESETS } from '../lib/presets';
 
 const SITE_URL = 'https://graph-paper-printer.com';
+// Update this date only when page content meaningfully changes
+const LAST_MODIFIED = '2026-12-20';
 
 const CORE_PATHS = [
-  { path: '', changefreq: 'daily', priority: '1.0' },
+  { path: '', changefreq: 'weekly', priority: '1.0' },
   ...PRESETS.map(p => ({
     path: `grid/${p.slug}`,
     changefreq: 'weekly',
     priority: ['5mm-graph-paper', 'quarter-inch-quad', 'tenth-inch-engineering'].includes(p.slug) ? '0.9' : '0.8'
   })),
-  { path: 'about-us', changefreq: 'monthly', priority: '0.6' },
-  { path: 'contact-us', changefreq: 'monthly', priority: '0.6' },
+  { path: 'about-us', changefreq: 'monthly', priority: '0.5' },
+  { path: 'contact-us', changefreq: 'monthly', priority: '0.5' },
   { path: 'privacy-policy', changefreq: 'monthly', priority: '0.5' },
   { path: 'terms-and-conditions', changefreq: 'monthly', priority: '0.5' }
 ];
@@ -27,8 +29,6 @@ function getUrl(path: string, lang: Lang): string {
 }
 
 export const GET: APIRoute = async () => {
-  const today = new Date().toISOString().split('T')[0];
-
   const urlEntries: string[] = [];
 
   for (const item of CORE_PATHS) {
@@ -46,7 +46,7 @@ export const GET: APIRoute = async () => {
 
       urlEntries.push(`  <url>
     <loc>${pageLoc}</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${LAST_MODIFIED}</lastmod>
     <changefreq>${item.changefreq}</changefreq>
     <priority>${item.priority}</priority>
 ${alternateLinks.join('\n')}
