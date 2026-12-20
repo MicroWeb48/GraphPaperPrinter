@@ -4,7 +4,7 @@ import Layout from '../../layouts/Layout.astro';
 import PresetBar from '../../components/PresetBar.astro';
 import GeneratorApp from '../../components/GeneratorApp.astro';
 import QuickStartSteps from '../../components/QuickStartSteps.astro';
-import SeoContent from '../../components/SeoContent.astro';
+import PresetGuide from '../../components/PresetGuide.astro';
 import { PRESETS, type PresetItem } from '../../lib/presets';
 import { getLocalizedPreset, useTranslations } from '../../i18n/utils';
 
@@ -137,9 +137,9 @@ const schema = {
     <QuickStartSteps lang={lang} />
   </div>
 
-  <!-- General SEO Knowledge Content -->
+  <!-- Format-Specific Technical Specs, Calibration & Related Grids -->
   <div class="no-print">
-    <SeoContent lang={lang} />
+    <PresetGuide preset={preset} locPreset={locPreset} lang={lang} />
   </div>
 
 </Layout>
